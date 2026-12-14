@@ -1,4 +1,4 @@
-// Full build + HTTP server against a fake TMDB/TVmaze with deliberate traps.
+// Full build + HTTP server against a fake sources with deliberate traps.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -10,24 +10,21 @@ import { loadConfig } from '../src/config.js';
 import { createAddonServer } from '../src/server.js';
 import { CATALOGS } from '../src/catalogs.js';
 
-const G = { Comedy: 35, Family: 10751, Horror: 27, Romance: 10749, Animation: 16, Action: 28, Music: 10402 };
-const mk = (id, title, date, overview, genres, extra = {}) => ({
-  id, title, release_date: date, overview, genres: genres.map((name) => ({ id: G[name], name })), poster_path: '/p.jpg', adult: false,
-  imdb_id: `tt${String(id).padStart(7, '0')}`, runtime: 100, vote_count: 500, vote_average: 7, popularity: 50 - id / 100,
-  keywords: { keywords: [{ name: 'christmas' }] }, ...extra,
-});
+// [wikidata id, imdb number, name, date, genres, category, extra]
+const mk = (n, name, date, genres, category, extra = {}) => ({ qid: `Q${n}`, imdb: `tt${String(n).padStart(7, '0')}`, name, date, genres, category, runtime: 100, links: 40 - n / 10, ...extra });
+const FILMS = 'Category:Christmas films';
+const SPECIALS = 'Category:Christmas television specials';
 const MOVIES = [
-  mk(1, 'Home Alone', '1990-11-16', 'A boy is left behind on Christmas vacation.', ['Comedy', 'Family']),
-  mk(2, 'Krampus', '2015-11-26', 'A boy who has a bad Christmas summons a demon.', ['Horror', 'Comedy']),
-  mk(3, 'Love at Christmas', '2012-12-01', 'Two strangers fall in love.', ['Romance']),
-  mk(4, 'Violent Night', '2022-11-30', 'Santa Claus fights mercenaries on Christmas Eve.', ['Action']),
-  mk(5, 'Klaus', '2019-11-08', 'A postman and Santa Claus deliver toys.', ['Animation', 'Family']),
-  mk(6, 'A Claymation Christmas Celebration', '1987-12-21', 'Dinosaurs host a Christmas variety show with musical numbers.', ['Animation', 'Family', 'Music'], { runtime: 24, production_companies: [{ name: 'CBS' }] }),
+  mk(1, 'Home Alone', '1990-11-16', ['Comedy', 'Family'], FILMS),
+  mk(2, 'Krampus', '2015-11-26', ['Horror', 'Comedy'], 'Category:Christmas horror films'),
+  mk(3, 'Love at Christmas', '2012-12-01', ['Romance'], FILMS),
+  mk(4, 'Violent Night', '2022-11-30', ['Action'], FILMS),
+  mk(5, 'Klaus', '2019-11-08', ['Animation', 'Family'], FILMS),
+  mk(6, 'A Claymation Christmas Celebration', '1987-12-21', ['Animation', 'Family', 'Music'], SPECIALS, { runtime: 24 }),
   // Traps:
-  mk(90, "Harry Potter and the Philosopher's Stone", '2001-11-16', 'A boy learns he is a wizard.', ['Family']),
-  mk(91, 'A Charlie Brown Christmas', '1965-12-09', 'Christmas with the Peanuts gang.', ['Animation']),
-  mk(92, 'Christmas 2027', '2027-12-01', 'A future Christmas.', ['Comedy']),
-  mk(93, 'Winter Wolves', '2001-01-10', 'Wolves survive a harsh winter.', ['Action'], { keywords: { keywords: [] } }),
+  mk(91, 'A Charlie Brown Christmas', '1965-12-09', ['Animation'], SPECIALS),
+  mk(92, 'Christmas 2027', '2027-12-01', ['Comedy'], FILMS),
+  mk(93, 'Winter Wolves', '2001-01-10', ['Action'], 'Category:Winter films'),
 ];
 const SHOWS = [
   { id: 10, name: 'The Simpsons', type: 'Animation', genres: ['Comedy', 'Family'], language: 'English', premiered: '1989-12-17', weight: 99, status: 'Running', externals: { imdb: 'tt0096697' }, image: { medium: 'https://x/s.jpg' }, summary: '<p>A family.</p>' },
@@ -49,12 +46,22 @@ async function fakeFetch(url) {
   const p = u.pathname;
   let body = null;
   let m;
-  if (p === '/3/search/keyword') body = { results: [] };
-  else if (p === '/3/discover/movie') {
-    const year = u.searchParams.get('primary_release_date.gte').slice(0, 4);
-    body = { total_pages: 1, results: MOVIES.filter((x) => x.release_date.startsWith(year) && x.id !== 93) };
-  } else if (p === '/3/search/movie') body = { total_pages: 1, results: MOVIES };
-  else if ((m = p.match(/^\/3\/movie\/(\d+)$/))) body = MOVIES.find((x) => x.id === +m[1]);
+  if (u.host === 'en.wikipedia.org') {
+    const cat = u.searchParams.get('gcmtitle');
+    const pages = MOVIES.filter((x) => x.category === cat).map((x) => ({ ns: 0, title: x.name, pageprops: { wikibase_item: x.qid } }));
+    // Sub-categories: one that must be followed, one unrelated one that must not be.
+    if (cat === FILMS) pages.push({ ns: 14, title: 'Category:Christmas horror films' }, { ns: 14, title: 'Category:Winter films' });
+    body = { query: { pages } };
+  } else if (u.host === 'www.wikidata.org') {
+    body = { entities: Object.fromEntries(u.searchParams.get('ids').split('|').map((q) => {
+      const x = MOVIES.find((m) => m.qid === q);
+      const claim = (value) => [{ mainsnak: { datavalue: { value } } }];
+      return [q, { claims: { P345: claim(x.imdb), P577: claim({ time: `+${x.date}T00:00:00Z` }) }, sitelinks: Object.fromEntries(Array.from({ length: Math.round(x.links) }, (_, i) => [i, {}])) }];
+    })) };
+  } else if (u.host === 'v3-cinemeta.strem.io') {
+    const x = MOVIES.find((v) => p.endsWith(`${v.imdb}.json`));
+    body = x && { meta: { name: x.name, poster: 'https://x/p.jpg', description: 'Synopsis.', genres: x.genres, runtime: `${x.runtime} min`, imdbRating: '7.0' } };
+  }
   else if (p === '/singlesearch/shows') body = SHOWS.find((s) => s.name === u.searchParams.get('q'));
   else if (p === '/search/shows') body = [];
   else if (p === '/shows') body = u.searchParams.get('page') === '0' ? SHOWS : null;
@@ -67,8 +74,8 @@ test('build, serve and check every catalog', async (t) => {
   t.after(() => rm(dir, { recursive: true, force: true }));
   const seedFile = join(dir, 'shows.txt');
   await writeFile(seedFile, 'The Simpsons\n');
-  const cfg = loadConfig({ TMDB_API_KEY: 'test', OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache'), TODAY: '2026-12-14', MIN_MOVIES: '1', MIN_EPISODES: '1' });
-  await build(cfg, { fetchImpl: fakeFetch, gaps: { 'api.tvmaze.com': 0, 'api.themoviedb.org': 0 }, log: () => {}, seedFile });
+  const cfg = loadConfig({ OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache'), TODAY: '2026-12-14', MIN_MOVIES: '1', MIN_EPISODES: '1' });
+  await build(cfg, { fetchImpl: fakeFetch, gaps: { 'api.tvmaze.com': 0, 'en.wikipedia.org': 0, 'www.wikidata.org': 0, 'v3-cinemeta.strem.io': 0 }, log: () => {}, seedFile });
 
   const server = createAddonServer(cfg.outDir);
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -99,7 +106,7 @@ test('build, serve and check every catalog', async (t) => {
       assert.deepEqual(await names(`/catalog/${c.type}/${c.id}/genre=${encodeURIComponent(g)}&skip=${n.length}.json`), []);
     }
   }
-  for (const bad of ['Harry Potter', 'Charlie Brown', '2027', 'Winter Wolves', 'Plain Drama'])
+  for (const bad of ['Charlie Brown', '2027', 'Winter Wolves', 'Plain Drama'])
     assert.ok(!everything.some((n) => n.includes(bad)), `${bad} leaked into a catalog`);
 
   assert.deepEqual(await names('/catalog/movie/cv-horror.json'), ['Krampus']);
@@ -117,6 +124,12 @@ test('build, serve and check every catalog', async (t) => {
   await new Promise((resolve, reject) => execFile('node', ['src/verify.js', cfg.outDir], (e, out) => (e ? reject(new Error(out + e.message)) : resolve())));
 });
 
-test('refuses to build without a key or with too few results', async () => {
-  await assert.rejects(build(loadConfig({})), /TMDB_API_KEY/);
+test('refuses to publish when the sources return nothing', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'cv-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const seedFile = join(dir, 'shows.txt');
+  await writeFile(seedFile, '');
+  const empty = async () => ({ ok: false, status: 404, headers: new Map() });
+  const cfg = loadConfig({ OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache') });
+  await assert.rejects(build(cfg, { fetchImpl: empty, gaps: { 'api.tvmaze.com': 0, 'en.wikipedia.org': 0 }, log: () => {}, seedFile }), /refusing to publish/);
 });

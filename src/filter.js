@@ -29,19 +29,6 @@ export function textEvidence(text) {
 
 const inSeason = (date) => /^\d{4}-(11|12)|^\d{4}-01-0[1-6]/.test(date || '');
 
-/** Movies and standalone specials. A TMDB keyword alone is never enough. */
-export function judgeMovie({ title, overview, keywords = [] }) {
-  const inTitle = titleEvidence(title);
-  const inText = textEvidence(overview);
-  const tagged = keywords.some((k) => /^(christmas|xmas|santa claus|christmas eve|christmas horror)/i.test(k));
-  if (inTitle && (!/^(north pole|scrooged?|grinch|jingle bells?|mistletoe)$/i.test(inTitle) || tagged || inText.length))
-    return { ok: true, reason: `title: "${inTitle}"` };
-  if (tagged && inText.length) return { ok: true, reason: `TMDB keyword + synopsis: "${inText[0]}"` };
-  if (tagged && /\bchristmas\b/i.test(clean(overview).replace(PASSING, ' ')))
-    return { ok: true, reason: 'TMDB keyword + synopsis mentions Christmas' };
-  return { ok: false, reason: tagged ? 'keyword only, synopsis does not confirm' : 'no Christmas evidence' };
-}
-
 /** TV episodes. Airing in December is never enough on its own. */
 export function judgeEpisode({ title, summary, airdate, showName }) {
   if (titleEvidence(showName) && /christmas|x-?mas/i.test(showName))

@@ -8,11 +8,10 @@ const DAY = 86400_000;
 
 export function createClient({ cacheDir, fetchImpl = fetch, gaps = {} }) {
   const next = new Map(); // host -> earliest time of the next request
-  const gap = { 'api.tvmaze.com': 550, 'api.themoviedb.org': 40, ...gaps };
+  const gap = { 'api.tvmaze.com': 550, 'en.wikipedia.org': 200, 'www.wikidata.org': 200, 'v3-cinemeta.strem.io': 60, ...gaps };
 
   return async function getJson(url, { ttlDays = 1, headers = {} } = {}) {
-    // The API key is stripped so it never influences (or leaks into) cache names.
-    const key = createHash('sha1').update(url.replace(/api_key=[^&]+/, '')).digest('hex');
+    const key = createHash('sha1').update(url).digest('hex');
     const file = join(cacheDir, `${key}.json`);
     let stale;
     try {
@@ -29,7 +28,6 @@ export function createClient({ cacheDir, fetchImpl = fetch, gaps = {} }) {
       try {
         const res = await fetchImpl(url, { headers, signal: AbortSignal.timeout(20_000) });
         if (res.status === 404) return null;
-        if (res.status === 401) throw Object.assign(new Error('TMDB rejected the API key (HTTP 401)'), { fatal: true });
         if (res.ok) {
           const body = await res.json();
           await mkdir(cacheDir, { recursive: true });
@@ -39,7 +37,6 @@ export function createClient({ cacheDir, fetchImpl = fetch, gaps = {} }) {
         lastError = new Error(`HTTP ${res.status} from ${host}`);
         if (res.status === 429) await sleep(Number(res.headers?.get('retry-after') || 5) * 1000);
       } catch (e) {
-        if (e.fatal) throw e;
         lastError = e;
       }
       await sleep((gap[host] || 0) * 2 ** attempt);

@@ -10,7 +10,6 @@ if (existsSync('.env')) {
 
 export function loadConfig(env = process.env) {
   return {
-    tmdbKey: env.TMDB_API_KEY || '',
     maxShows: Number(env.MAX_SHOWS || 2500),
     minShowWeight: Number(env.MIN_SHOW_WEIGHT || 60),
     languages: (env.LANGUAGES || 'English').split(',').map((s) => s.trim()),

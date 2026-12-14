@@ -4,8 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
-import { judgeMovie } from './filter.js';
-import { tmdbApi, findCandidates, movieRecord } from './tmdb.js';
+import { findTitles, addWikidata, movieRecord } from './movies.js';
 import { pickShows, scanShow } from './tvmaze.js';
 import { CATALOGS, buildCatalog, manifest, preview } from './catalogs.js';
 
@@ -31,29 +30,28 @@ export function dedupe(records) {
 }
 
 export async function build(cfg = loadConfig(), { fetchImpl, gaps, log = console.log, seedFile } = {}) {
-  if (!cfg.tmdbKey) throw new Error('TMDB_API_KEY is not set. See .env.example');
   const getJson = createClient({ cacheDir: cfg.cacheDir, fetchImpl, gaps });
   const overrides = JSON.parse(await readFile('data/overrides.json', 'utf8'));
   const rejected = [];
   const records = [];
   let errors = 0;
 
-  log('Finding movies and specials (TMDB)...');
-  const api = tmdbApi(getJson, cfg.tmdbKey);
-  const ids = [...new Set([...(await findCandidates(api, cfg, log)), ...overrides.movies.allow])];
-  await pool(ids, 8, async (id) => {
-    if (overrides.movies.block.includes(id)) return;
+  log('Finding movies and specials (Wikipedia, Wikidata, Cinemeta)...');
+  const titles = await addWikidata(getJson, await findTitles(getJson, log));
+  await pool(titles, 4, async (t) => {
+    if (overrides.movies.block.includes(t.imdb)) return;
     try {
-      const r = await movieRecord(api, id, cfg);
-      if (!r) return;
-      const v = overrides.movies.allow.includes(id) ? { ok: true, reason: 'allowed in overrides.json' } : judgeMovie({ title: r.name, overview: r.overview, keywords: r.keywords });
-      if (v.ok) records.push({ ...r, reason: v.reason });
-      else rejected.push({ show: 'movie', name: `${r.name} (${r.year})`, id, reason: v.reason });
-    } catch (e) {
-      if (e.fatal) throw e;
+      const r = await movieRecord(getJson, t, cfg);
+      if (r) records.push({ ...r, source: 'Wikipedia', reason: `Wikipedia category: ${r.categories[0]}` });
+    } catch {
       errors++;
     }
   });
+  // Manual additions by IMDb id.
+  for (const imdb of overrides.movies.allow) {
+    const r = await movieRecord(getJson, { imdb, categories: [], sitelinks: 0 }, cfg);
+    if (r) records.push({ ...r, source: 'override', reason: 'allowed in overrides.json' });
+  }
   log(`accepted ${records.length} movies/specials`);
 
   log('Scanning TV series (TVmaze)...');
@@ -71,7 +69,7 @@ export async function build(cfg = loadConfig(), { fetchImpl, gaps, log = console
     }
     if (i && i % 200 === 0) log(`  ${i}/${shows.length}`);
   });
-  if (errors > Math.max(5, (ids.length + shows.length) * 0.03)) throw new Error(`${errors} requests failed; not publishing a partial catalog`);
+  if (errors > Math.max(5, (titles.length + shows.length) * 0.03)) throw new Error(`${errors} requests failed; not publishing a partial catalog`);
 
   const all = dedupe(records);
   const movies = all.filter((r) => r.type === 'movie').length;
@@ -126,7 +124,7 @@ async function write(cfg, records, rejected) {
     ? r.videos.map((v) => row([r.name, v.title, v.released.slice(0, 10), v.sourceId, v.reason]))
     : [row([r.special ? 'special' : 'movie', r.name, r.date, r.sourceId, r.reason])]));
   await save('report.html', `<!doctype html>${style}<title>Christmas Vault audit</title><h1>Audit</h1><h2>Included (${included.length})</h2><table>${included.join('')}</table><h2>Rejected near-misses (${rejected.length})</h2><table>${rejected.map((r) => row([r.show, r.name, r.id, r.reason])).join('')}</table>`);
-  await save('index.html', `<!doctype html>${style}<title>Christmas Vault</title><img src="assets/logo.png" width="128" alt=""><h1>Christmas Vault</h1><p>Add this URL in Nuvio:</p><p><code>${esc(cfg.baseUrl)}/manifest.json</code></p><p><a href="report.html">Audit report</a></p><p>Metadata from <a href="https://www.themoviedb.org">TMDB</a> and <a href="https://www.tvmaze.com">TVmaze</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>`);
+  await save('index.html', `<!doctype html>${style}<title>Christmas Vault</title><img src="assets/logo.png" width="128" alt=""><h1>Christmas Vault</h1><p>Add this URL in Nuvio:</p><p><code>${esc(cfg.baseUrl)}/manifest.json</code></p><p><a href="report.html">Audit report</a></p><p>Metadata from <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://www.wikidata.org">Wikidata</a>, Cinemeta and <a href="https://www.tvmaze.com">TVmaze</a>.</p>`);
   await save('.nojekyll', '');
   await cp('assets', join(cfg.outDir, 'assets'), { recursive: true });
 }
