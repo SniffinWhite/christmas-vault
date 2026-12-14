@@ -2,6 +2,8 @@
 //   Wikipedia categories  -> which titles are Christmas titles (human curated)
 //   Wikidata              -> IMDb id, release date, original network
 //   Cinemeta (Stremio)    -> poster, synopsis, genres, runtime, rating
+import { titleEvidence } from './filter.js';
+
 const WIKI = 'https://en.wikipedia.org/w/api.php';
 const WIKIDATA = 'https://www.wikidata.org/w/api.php';
 const CINEMETA = 'https://v3-cinemeta.strem.io/meta/movie';
@@ -40,7 +42,7 @@ export async function findTitles(getJson, log = () => {}) {
             if (FOLLOW.test(page.title) && !SKIP.test(page.title)) nextLevel.push(page.title);
           } else if (page.ns === 0 && page.pageprops?.wikibase_item && !/^(list of|lists of)/i.test(page.title)) {
             const qid = page.pageprops.wikibase_item;
-            if (!found.has(qid)) found.set(qid, { categories: new Set() });
+            if (!found.has(qid)) found.set(qid, { categories: new Set(), article: page.title });
             found.get(qid).categories.add(category.replace('Category:', ''));
           }
         }
@@ -71,6 +73,7 @@ export async function addWikidata(getJson, titles) {
         .map((v) => v.time?.slice(1, 11).replace(/-00/g, '-01')).filter(Boolean).sort();
       out.push({
         qid, imdb,
+        article: titles.get(qid).article,
         categories: [...titles.get(qid).categories],
         date: dates[0],
         sitelinks: Object.keys(entity.sitelinks || {}).length,
@@ -110,5 +113,38 @@ export async function movieRecord(getJson, t, cfg) {
     popularity: t.sitelinks,
     network: t.network,
     categories: t.categories,
+    article: t.article,
+  };
+}
+
+const MENTION = /\b(christmas(?! island)|santa claus|xmas|yuletide)\b/i;
+
+/**
+ * A category listing alone is not enough: the title, synopsis or Wikipedia introduction
+ * must also say so. Returns {confirmed, rejected}.
+ */
+export async function confirm(getJson, records) {
+  const reasons = new Map();
+  const unsure = [];
+  for (const r of records) {
+    const inTitle = titleEvidence(r.name);
+    if (inTitle) reasons.set(r.id, `title: "${inTitle}"`);
+    else if (MENTION.test(r.overview)) reasons.set(r.id, 'synopsis mentions Christmas');
+    else unsure.push(r);
+  }
+  for (let i = 0; i < unsure.length; i += 20) {
+    const batch = unsure.slice(i, i + 20);
+    const q = new URLSearchParams({
+      action: 'query', format: 'json', formatversion: '2', prop: 'extracts', exintro: '1', explaintext: '1', exlimit: '20',
+      titles: batch.map((r) => r.article).join('|'),
+    });
+    const data = await getJson(`${WIKI}?${q}`, { ttlDays: 7, headers: HEADERS });
+    if (data?.error) throw new Error(`Wikipedia: ${data.error.info}`);
+    const intro = new Map((data?.query?.pages || []).map((p) => [p.title, p.extract || '']));
+    for (const r of batch) if (MENTION.test(intro.get(r.article) || '')) reasons.set(r.id, 'Wikipedia introduction mentions Christmas');
+  }
+  return {
+    confirmed: records.filter((r) => reasons.has(r.id)).map((r) => ({ ...r, reason: `${reasons.get(r.id)} + category: ${r.categories[0]}` })),
+    rejected: records.filter((r) => !reasons.has(r.id)),
   };
 }

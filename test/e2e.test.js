@@ -22,6 +22,7 @@ const MOVIES = [
   mk(5, 'Klaus', '2019-11-08', ['Animation', 'Family'], FILMS),
   mk(6, 'A Claymation Christmas Celebration', '1987-12-21', ['Animation', 'Family', 'Music'], SPECIALS, { runtime: 24 }),
   // Traps:
+  mk(94, 'Cast Adrift', '2000-12-22', ['Romance'], FILMS),
   mk(91, 'A Charlie Brown Christmas', '1965-12-09', ['Animation'], SPECIALS),
   mk(92, 'Christmas 2027', '2027-12-01', ['Comedy'], FILMS),
   mk(93, 'Winter Wolves', '2001-01-10', ['Action'], 'Category:Winter films'),
@@ -46,7 +47,9 @@ async function fakeFetch(url) {
   const p = u.pathname;
   let body = null;
   let m;
-  if (u.host === 'en.wikipedia.org') {
+  if (u.host === 'en.wikipedia.org' && u.searchParams.get('prop') === 'extracts') {
+    body = { query: { pages: u.searchParams.get('titles').split('|').map((title) => ({ title, extract: title === 'Cast Adrift' ? 'A survival drama.' : 'A Christmas film.' })) } };
+  } else if (u.host === 'en.wikipedia.org') {
     const cat = u.searchParams.get('gcmtitle');
     const pages = MOVIES.filter((x) => x.category === cat).map((x) => ({ ns: 0, title: x.name, pageprops: { wikibase_item: x.qid } }));
     // Sub-categories: one that must be followed, one unrelated one that must not be.
@@ -106,7 +109,7 @@ test('build, serve and check every catalog', async (t) => {
       assert.deepEqual(await names(`/catalog/${c.type}/${c.id}/genre=${encodeURIComponent(g)}&skip=${n.length}.json`), []);
     }
   }
-  for (const bad of ['Charlie Brown', '2027', 'Winter Wolves', 'Plain Drama'])
+  for (const bad of ['Cast Adrift', 'Charlie Brown', '2027', 'Winter Wolves', 'Plain Drama'])
     assert.ok(!everything.some((n) => n.includes(bad)), `${bad} leaked into a catalog`);
 
   assert.deepEqual(await names('/catalog/movie/cv-horror.json'), ['Krampus']);

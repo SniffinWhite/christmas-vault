@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
-import { findTitles, addWikidata, movieRecord } from './movies.js';
+import { findTitles, addWikidata, movieRecord, confirm } from './movies.js';
 import { pickShows, scanShow } from './tvmaze.js';
 import { CATALOGS, buildCatalog, manifest, preview } from './catalogs.js';
 
@@ -42,11 +42,14 @@ export async function build(cfg = loadConfig(), { fetchImpl, gaps, log = console
     if (overrides.movies.block.includes(t.imdb)) return;
     try {
       const r = await movieRecord(getJson, t, cfg);
-      if (r) records.push({ ...r, source: 'Wikipedia', reason: `Wikipedia category: ${r.categories[0]}` });
+      if (r) records.push({ ...r, source: 'Wikipedia' });
     } catch {
       errors++;
     }
   });
+  const checked = await confirm(getJson, records.splice(0));
+  records.push(...checked.confirmed);
+  for (const r of checked.rejected) rejected.push({ show: 'movie', name: `${r.name} (${r.year})`, id: r.id, reason: 'listed as a Christmas title, but its text never says Christmas' });
   // Manual additions by IMDb id.
   for (const imdb of overrides.movies.allow) {
     const r = await movieRecord(getJson, { imdb, categories: [], sitelinks: 0 }, cfg);
