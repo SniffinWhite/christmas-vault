@@ -1,0 +1,5 @@
+{
+  "_help": "Manual corrections. Use TMDB ids for movies and TVMaze episode ids for episodes (both are listed in report.html). 'allow' forces inclusion, 'block' forces exclusion.",
+  "movies": { "allow": [], "block": [] },
+  "episodes": { "allow": [], "block": [] }
+}

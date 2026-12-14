@@ -1,0 +1,14 @@
+{
+  "name": "christmas-vault",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A dedicated Christmas entertainment discovery library covering 1980-2026.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node src/build.js",
+    "verify": "node src/verify.js",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  }
+}

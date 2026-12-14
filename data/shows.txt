@@ -1,0 +1,120 @@
+# TV series that are always scanned, one per line. Add any show you like.
+The Simpsons
+Family Guy
+South Park
+Friends
+Seinfeld
+The Office
+Parks and Recreation
+King of the Hill
+Futurama
+Bob's Burgers
+American Dad!
+Arthur
+Rugrats
+SpongeBob SquarePants
+Hey Arnold!
+Recess
+The Fairly OddParents
+Kim Possible
+Phineas and Ferb
+Gravity Falls
+Adventure Time
+Regular Show
+The Amazing World of Gumball
+Peppa Pig
+Bluey
+Sesame Street
+Thomas & Friends
+Dexter's Laboratory
+The Powerpuff Girls
+Animaniacs
+Tiny Toon Adventures
+The Real Ghostbusters
+DuckTales
+Doug
+Rocko's Modern Life
+The Ren & Stimpy Show
+Beavis and Butt-Head
+Daria
+The Critic
+Drawn Together
+Big Mouth
+Rick and Morty
+Archer
+It's Always Sunny in Philadelphia
+Community
+30 Rock
+Scrubs
+How I Met Your Mother
+The Big Bang Theory
+Young Sheldon
+Modern Family
+Frasier
+Cheers
+Full House
+Family Matters
+The Fresh Prince of Bel-Air
+Home Improvement
+Boy Meets World
+Saved by the Bell
+Roseanne
+The Cosby Show
+Married... with Children
+Night Court
+The Golden Girls
+Everybody Loves Raymond
+The King of Queens
+Malcolm in the Middle
+That '70s Show
+Will & Grace
+Just Shoot Me!
+Brooklyn Nine-Nine
+Superstore
+Abbott Elementary
+Schitt's Creek
+Ted Lasso
+Shameless
+The Middle
+Black-ish
+The Goldbergs
+New Girl
+Arrested Development
+Curb Your Enthusiasm
+Mr. Bean
+The Vicar of Dibley
+Only Fools and Horses
+Father Ted
+Gavin & Stacey
+The IT Crowd
+Peep Show
+Call the Midwife
+Downton Abbey
+Doctor Who
+Supernatural
+Buffy the Vampire Slayer
+Smallville
+The O.C.
+Gilmore Girls
+Grey's Anatomy
+ER
+The West Wing
+Gossip Girl
+Glee
+Psych
+Monk
+Bones
+Castle
+The X-Files
+Trailer Park Boys
+Corner Gas
+Letterkenny
+Top Chef
+The Great British Bake Off
+MasterChef
+Hell's Kitchen
+Cake Boss
+Cupcake Wars
+Holiday Baking Championship
+The Great Christmas Light Fight
+Christmas Cookie Challenge
