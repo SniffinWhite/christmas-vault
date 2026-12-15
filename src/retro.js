@@ -41,7 +41,8 @@ export function folderFor(show) {
   if (/^pbs/i.test(net)) return kids ? 'pbs' : null;
   if (country === 'CA') {
     if (/^t[eé]l[eé][ -]?toon/i.test(net)) return 'teletoon';
-    if (/^family( channel)?$/i.test(net)) return 'disney';
+    // Family Channel also airs adult US shows (e.g. Glee), so it needs a kids/family tag.
+    if (/^family( channel)?$/i.test(net)) return kids || show.type === 'Animation' || show.genres?.includes('Family') ? 'disney' : null;
     if (/^ytv$/i.test(net)) return 'ytv';
     if (/^treehouse/i.test(net)) return 'treehouse';
     return null;
