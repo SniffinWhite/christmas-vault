@@ -57,3 +57,11 @@ also filter by kind.
 ## Credits
 TV data: TVmaze (CC BY-SA 4.0). Title lists: Wikipedia (CC BY-SA) and Wikidata (CC0). Movie details:
 Stremio's Cinemeta add-on.
+
+## Retro Rewind
+A separate add-on in this repo: cartoons and kids' shows that premiered 1990-2010, one folder per network
+(Nickelodeon, Disney Channel, Cartoon Network, Adult Swim, Fox Kids, Kids' WB, Saturday Morning, PBS Kids, Family Channel,
+Teletoon, YTV, Treehouse, Boomerang). Filters: Cartoons / Live Action, decade, year.
+Manifest: `https://sniffinwhite.github.io/christmas-vault/retro/manifest.json`
+Nuvio collection file: `https://sniffinwhite.github.io/christmas-vault/retro/collection.json`
+Force shows in with `data/retro-shows.txt`.

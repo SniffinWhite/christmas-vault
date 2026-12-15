@@ -1,0 +1,20 @@
+name: Retro Rewind check
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  retro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
+      - run: npm run build:retro
+        env:
+          BASE_URL: https://sniffinwhite.github.io/christmas-vault
+      - run: |
+          cd dist/retro
+          echo "folders in collection:"; node -e "const c=require('./collection.json')[0];console.log(c.folders.map(f=>f.title).join(', '))"
+          ls catalog/series | head -20; ls meta/series 2>/dev/null | wc -l

@@ -1,0 +1,9 @@
+# Shows to force in, one per line: Name | folder id
+# Folder ids: nickelodeon disney cartoon-network adult-swim fox-kids kids-wb saturday pbs family teletoon ytv treehouse boomerang
+Fries With That? | ytv
+Animaniacs | kids-wb
+Tiny Toon Adventures | kids-wb
+Batman: The Animated Series | kids-wb
+X-Men: The Animated Series | fox-kids
+Spider-Man | fox-kids
+Goosebumps | fox-kids
