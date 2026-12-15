@@ -8,18 +8,18 @@ import { createClient } from './http.js';
 const API = 'https://api.tvmaze.com';
 const ADDON_ID = 'community.retrorewind';
 const FROM = '1990-01-01';
+const EARLIEST = '1985-01-01'; // shows that began earlier but were still on air in 1990+
 const TO = '2010-12-31';
 
 export const FOLDERS = [
   { id: 'nickelodeon', name: 'Nickelodeon', color: '#ff7a1a', line2: '' },
-  { id: 'disney', name: 'Disney Channel', color: '#3d7bff', line2: 'CHANNEL' },
+  { id: 'disney', name: 'Disney / Family Channel', color: '#3d7bff', line2: '' },
   { id: 'cartoon-network', name: 'Cartoon Network', color: '#19c8d8', line2: 'NETWORK' },
   { id: 'adult-swim', name: 'Adult Swim', color: '#7a7a7a', line2: 'SWIM' },
   { id: 'fox-kids', name: 'Fox Kids', color: '#ffd400', line2: 'KIDS' },
   { id: 'kids-wb', name: "Kids' WB", color: '#2a5bd7', line2: "KIDS' WB" },
   { id: 'saturday', name: 'Saturday Morning', color: '#ff4f8b', line2: 'MORNING' },
   { id: 'pbs', name: 'PBS Kids', color: '#3fcf6a', line2: 'KIDS' },
-  { id: 'family', name: 'Family Channel', color: '#ff4444', line2: 'CHANNEL' },
   { id: 'teletoon', name: 'Teletoon', color: '#b24cff', line2: '' },
   { id: 'ytv', name: 'YTV', color: '#ff9f1c', line2: '' },
   { id: 'treehouse', name: 'Treehouse TV', color: '#4cc16a', line2: 'TV' },
@@ -41,7 +41,7 @@ export function folderFor(show) {
   if (/^pbs/i.test(net)) return kids ? 'pbs' : null;
   if (country === 'CA') {
     if (/^t[eé]l[eé][ -]?toon/i.test(net)) return 'teletoon';
-    if (/^family( channel)?$/i.test(net)) return 'family';
+    if (/^family( channel)?$/i.test(net)) return 'disney';
     if (/^ytv$/i.test(net)) return 'ytv';
     if (/^treehouse/i.test(net)) return 'treehouse';
     return null;
@@ -57,7 +57,8 @@ const kindOf = (r) => (r.type === 'Animation' ? 'Cartoons' : 'Live Action');
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const strip = (s) => (s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
-const eligible = (s, cfg) => s.premiered >= FROM && s.premiered <= TO && s.image && cfg.languages.includes(s.language)
+const eligible = (s, cfg) => s.premiered >= EARLIEST && s.premiered <= TO && (!s.ended || s.ended >= FROM || s.premiered >= FROM)
+  && (!s.language || cfg.languages.includes(s.language))
   && !['News', 'Talk Show', 'Documentary', 'Sports', 'Award Show', 'Panel Show'].includes(s.type);
 
 export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = console.log, seedFile = 'data/retro-shows.txt', min = 150 } = {}) {
@@ -82,7 +83,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     if (!show) {
       // Forced-in shows may lack a poster or language on TVmaze.
       const hit = await getJson(`${API}/singlesearch/shows?q=${encodeURIComponent(name)}`, { ttlDays: 30 });
-      if (hit?.premiered >= FROM && hit.premiered <= TO) show = hit;
+      if (hit?.premiered >= EARLIEST && hit.premiered <= TO) show = hit;
     }
     if (show && FOLDERS.some((f) => f.id === folder)) picked.set(show.id, { show, folder });
     else log(`seed not found: ${name}`);
@@ -98,7 +99,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     seen.add(id);
     records.push({
       folder, tvmaze: show.id, type: show.type,
-      year: Number(show.premiered.slice(0, 4)),
+      year: Math.max(1990, Number(show.premiered.slice(0, 4))),
       meta: {
         id, type: 'series', name: show.name,
         poster: show.image?.original || show.image?.medium,

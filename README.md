@@ -22,8 +22,8 @@ Retro Zone also has a ready-made Nuvio collection with cover art:
 3. Keep these addons **below** your existing ones so those stay first choice for movie details.
 
 ## Retro Zone networks
-Nickelodeon, Disney Channel, Cartoon Network, Adult Swim, Fox Kids, Kids' WB, Saturday Morning,
-PBS Kids, Family Channel, Teletoon, YTV, Treehouse TV, Boomerang.
+Nickelodeon, Disney / Family Channel, Cartoon Network, Adult Swim, Fox Kids, Kids' WB, Saturday Morning,
+PBS Kids, Teletoon, YTV, Treehouse TV, Boomerang. Family Channel shows are in the Disney folder.
 
 ## Strict by design (Holiday Vault)
 Prefers leaving something out over showing the wrong thing. A title must be in a Wikipedia Christmas category and

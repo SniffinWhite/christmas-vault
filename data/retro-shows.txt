@@ -1,9 +1,258 @@
-# Shows to force in, one per line: Name | folder id
-# Folder ids: nickelodeon disney cartoon-network adult-swim fox-kids kids-wb saturday pbs family teletoon ytv treehouse boomerang
-Fries With That? | ytv
-Animaniacs | kids-wb
-Tiny Toon Adventures | kids-wb
-Batman: The Animated Series | kids-wb
+# Shows to force in, one per line: Name | folder id. Unknown names are skipped (see the build log).
+# Folder ids: nickelodeon disney cartoon-network adult-swim fox-kids kids-wb saturday pbs teletoon ytv treehouse boomerang
+# --- Nickelodeon
+Rugrats | nickelodeon
+All Grown Up! | nickelodeon
+Doug | nickelodeon
+The Ren & Stimpy Show | nickelodeon
+Rocko's Modern Life | nickelodeon
+Hey Arnold! | nickelodeon
+CatDog | nickelodeon
+The Wild Thornberrys | nickelodeon
+As Told by Ginger | nickelodeon
+Rocket Power | nickelodeon
+SpongeBob SquarePants | nickelodeon
+The Fairly OddParents | nickelodeon
+The Adventures of Jimmy Neutron, Boy Genius | nickelodeon
+Danny Phantom | nickelodeon
+Avatar: The Last Airbender | nickelodeon
+Invader Zim | nickelodeon
+The Angry Beavers | nickelodeon
+Aaahh!!! Real Monsters | nickelodeon
+KaBlam! | nickelodeon
+ChalkZone | nickelodeon
+My Life as a Teenage Robot | nickelodeon
+Catscratch | nickelodeon
+The Mighty B! | nickelodeon
+Back at the Barnyard | nickelodeon
+Fanboy & Chum Chum | nickelodeon
+T.U.F.F. Puppy | nickelodeon
+The Penguins of Madagascar | nickelodeon
+All That | nickelodeon
+The Amanda Show | nickelodeon
+Kenan & Kel | nickelodeon
+Clarissa Explains It All | nickelodeon
+The Adventures of Pete & Pete | nickelodeon
+Salute Your Shorts | nickelodeon
+Are You Afraid of the Dark? | nickelodeon
+The Secret World of Alex Mack | nickelodeon
+Hey Dude | nickelodeon
+Legends of the Hidden Temple | nickelodeon
+Double Dare | nickelodeon
+Guts | nickelodeon
+Figure It Out | nickelodeon
+Drake & Josh | nickelodeon
+Ned's Declassified School Survival Guide | nickelodeon
+Zoey 101 | nickelodeon
+iCarly | nickelodeon
+Victorious | nickelodeon
+Unfabulous | nickelodeon
+The Naked Brothers Band | nickelodeon
+True Jackson, VP | nickelodeon
+Big Time Rush | nickelodeon
+Romeo! | nickelodeon
+The Journey of Allen Strange | nickelodeon
+Space Cases | nickelodeon
+Blue's Clues | nickelodeon
+Dora the Explorer | nickelodeon
+Go, Diego, Go! | nickelodeon
+The Backyardigans | nickelodeon
+Wonder Pets! | nickelodeon
+Little Bill | nickelodeon
+Gullah Gullah Island | nickelodeon
+LazyTown | nickelodeon
+Yo Gabba Gabba! | nickelodeon
+# --- Disney Channel / Family Channel
+Lizzie McGuire | disney
+Even Stevens | disney
+That's So Raven | disney
+The Suite Life of Zack & Cody | disney
+The Suite Life on Deck | disney
+Hannah Montana | disney
+Wizards of Waverly Place | disney
+Phil of the Future | disney
+Cory in the House | disney
+Sonny with a Chance | disney
+JONAS | disney
+Good Luck Charlie | disney
+Shake It Up | disney
+So Weird | disney
+The Famous Jett Jackson | disney
+Boy Meets World | disney
+Sister, Sister | disney
+Smart Guy | disney
+Kim Possible | disney
+Recess | disney
+Gargoyles | disney
+Darkwing Duck | disney
+DuckTales | disney
+TaleSpin | disney
+Goof Troop | disney
+Chip 'n Dale: Rescue Rangers | disney
+Bonkers | disney
+Timon & Pumbaa | disney
+Pepper Ann | disney
+Brandy & Mr. Whiskers | disney
+The Proud Family | disney
+Lilo & Stitch: The Series | disney
+American Dragon: Jake Long | disney
+Phineas and Ferb | disney
+Fillmore! | disney
+Teacher's Pet | disney
+Lloyd in Space | disney
+The Weekenders | disney
+House of Mouse | disney
+Buzz Lightyear of Star Command | disney
+Little Einsteins | disney
+Handy Manny | disney
+Mickey Mouse Clubhouse | disney
+The Replacements | disney
+Life with Derek | disney
+Naturally, Sadie | disney
+Radio Free Roscoe | disney
+# --- Cartoon Network
+Dexter's Laboratory | cartoon-network
+Johnny Bravo | cartoon-network
+Cow and Chicken | cartoon-network
+I Am Weasel | cartoon-network
+The Powerpuff Girls | cartoon-network
+Ed, Edd n Eddy | cartoon-network
+Courage the Cowardly Dog | cartoon-network
+Samurai Jack | cartoon-network
+Codename: Kids Next Door | cartoon-network
+Foster's Home for Imaginary Friends | cartoon-network
+The Grim Adventures of Billy & Mandy | cartoon-network
+Camp Lazlo | cartoon-network
+My Gym Partner's a Monkey | cartoon-network
+Ben 10 | cartoon-network
+Class of 3000 | cartoon-network
+Squirrel Boy | cartoon-network
+Chowder | cartoon-network
+The Marvelous Misadventures of Flapjack | cartoon-network
+Total Drama Island | cartoon-network
+Time Squad | cartoon-network
+Sheep in the Big City | cartoon-network
+Mike, Lu & Og | cartoon-network
+Whatever Happened to... Robot Jones? | cartoon-network
+Megas XLR | cartoon-network
+Teen Titans | cartoon-network
+Justice League | cartoon-network
+Static Shock | cartoon-network
+Batman Beyond | cartoon-network
+Jackie Chan Adventures | cartoon-network
+Captain Planet and the Planeteers | cartoon-network
+Cardcaptors | cartoon-network
+Sailor Moon | cartoon-network
+Mobile Suit Gundam Wing | cartoon-network
+Dragon Ball Z | cartoon-network
+The Secret Saturdays | cartoon-network
+Generator Rex | cartoon-network
+Adventure Time | cartoon-network
+# --- Adult Swim
+Aqua Teen Hunger Force | adult-swim
+Space Ghost Coast to Coast | adult-swim
+Sealab 2021 | adult-swim
+Harvey Birdman, Attorney at Law | adult-swim
+The Brak Show | adult-swim
+Home Movies | adult-swim
+Robot Chicken | adult-swim
+Tom Goes to the Mayor | adult-swim
+Squidbillies | adult-swim
+Metalocalypse | adult-swim
+Moral Orel | adult-swim
+The Venture Bros. | adult-swim
+Superjail! | adult-swim
+Tim and Eric Awesome Show, Great Job! | adult-swim
+Xavier: Renegade Angel | adult-swim
+Aqua Unit Patrol Squad 1 | adult-swim
+Assy McGee | adult-swim
+Delocated | adult-swim
+Mary Shelley's Frankenhole | adult-swim
+Frisky Dingo | adult-swim
+The Boondocks | adult-swim
+Cowboy Bebop | adult-swim
+Samurai Champloo | adult-swim
+Inuyasha | adult-swim
+FLCL | adult-swim
+Fullmetal Alchemist | adult-swim
+Stroker and Hoop | adult-swim
+Saul of the Mole Men | adult-swim
+Perfect Hair Forever | adult-swim
+Minoriteam | adult-swim
+Lucy, the Daughter of the Devil | adult-swim
+Eagleheart | adult-swim
+Childrens Hospital | adult-swim
+Check It Out! with Dr. Steve Brule | adult-swim
+# --- Teletoon
+Atomic Betty | teletoon
+Johnny Test | teletoon
+6teen | teletoon
+Total Drama Island | teletoon
+Stoked | teletoon
+Jacob Two-Two | teletoon
+Chilly Beach | teletoon
+The Kids from Room 402 | teletoon
+Birdz | teletoon
+Bob and Margaret | teletoon
+Skatoony | teletoon
+Robotboy | teletoon
+Pelswick | teletoon
+Jimmy Two-Shoes | teletoon
+Captain Flamingo | teletoon
+Planet Sketch | teletoon
+Almost Naked Animals | teletoon
+Class of the Titans | teletoon
+Camp Lakebottom | teletoon
+Grossology | teletoon
+Mona the Vampire | teletoon
+Blazing Dragons | teletoon
+Max & Ruby | teletoon
+The Cramp Twins | teletoon
+Ed, Edd n Eddy | teletoon
+Producing Parker | teletoon
+Sidekick | teletoon
+Wayside | teletoon
+Dennis and Gnasher | teletoon
+Bad Dog | teletoon
+George of the Jungle | teletoon
+Inspector Gadget | teletoon
+The Raccoons | teletoon
+Rolie Polie Olie | teletoon
+# --- YTV
+Fries with That? | ytv
+The Zack Files | ytv
+Real Kids, Real Adventures | ytv
+Ready or Not | ytv
+Black Hole High | ytv
+Mystery Hunters | ytv
+The Odyssey | ytv
+Vampire High | ytv
+Dark Oracle | ytv
+Student Bodies | ytv
+Zixx | ytv
+Spliced | ytv
+Wild Kratts | ytv
+Beyblade | ytv
+Pokémon | ytv
+Bakugan Battle Brawlers | ytv
+Yu-Gi-Oh! | ytv
+Totally Spies! | ytv
+Mad Jack the Pirate | ytv
+Bobobobo-Bo Bo-Bobo | ytv
+Rotten Ralph | ytv
+Dragon Tales | ytv
+Tales from the Cryptkeeper | ytv
+Eek! The Cat | ytv
+Mighty Max | ytv
+Street Sharks | ytv
+Bad Dog | ytv
+# --- Fox Kids / Kids' WB / Saturday
 X-Men | fox-kids
 Spider-Man: The Animated Series | fox-kids
 Goosebumps | fox-kids
+Animaniacs | kids-wb
+Tiny Toon Adventures | kids-wb
+Batman: The Animated Series | kids-wb
+Pinky and the Brain | kids-wb
+Histeria! | kids-wb
+Pokémon | kids-wb

@@ -18,11 +18,13 @@ const SHOWS = [
   show(8, 'Aqua Teen Clone', 'Adult Swim', 'Animation', '2001-09-09'),
   show(9, 'Teletoon Clone', 'Teletoon', 'Animation', '2003-01-01', { network: { name: 'Teletoon', country: { code: 'CA' } } }),
   show(10, 'Fox Kids Clone', 'FOX', 'Animation', '1995-01-01', { genres: ['Children'] }),
+  show(14, 'Old Runner', 'Nickelodeon', 'Animation', '1987-01-01', { ended: null, image: null, language: null }),
+  show(15, 'Old Ended', 'Nickelodeon', 'Animation', '1986-01-01', { ended: '1989-06-01' }),
   show(12, 'Fox Adult Clone', 'FOX', 'Animation', '1995-01-01'),
   show(13, 'Tele Clone', 'Télé Toon', 'Animation', '2003-01-01', { network: { name: 'Télé Toon', country: { code: 'CA' } } }),
   show(11, 'Family Clone', 'Family Channel', 'Scripted', '2005-01-01', { network: { name: 'Family Channel', country: { code: 'CA' } } }),
   show(5, 'Plain Clone', 'FOX', 'Animation', '1999-01-01'),
-  show(6, 'Too Old', 'Nickelodeon', 'Animation', '1988-01-01'),
+  show(6, 'Too Old', 'Nickelodeon', 'Animation', '1988-01-01', { ended: '1989-01-01' }),
   show(7, 'Too New', 'Nickelodeon', 'Animation', '2012-01-01'),
 ];
 
@@ -37,8 +39,8 @@ test('retro: folders, date range and collection file', async (t) => {
   const cfg = loadConfig({ OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache') });
   const records = await buildRetro(cfg, { fetchImpl, gaps: { 'api.tvmaze.com': 0 }, log: () => {}, min: 1 });
   assert.deepEqual(records.map((r) => [r.meta.name, r.folder]).sort(), [
-    ['Aqua Teen Clone', 'adult-swim'], ['Family Clone', 'family'], ['Fox Kids Clone', 'fox-kids'], ['Fries With That', 'ytv'],
-    ['Kim Possible', 'disney'], ['Rugrats', 'nickelodeon'], ['Tele Clone', 'teletoon'], ['Teletoon Clone', 'teletoon'], ['iCarly', 'nickelodeon'],
+    ['Aqua Teen Clone', 'adult-swim'], ['Family Clone', 'disney'], ['Fox Kids Clone', 'fox-kids'], ['Fries With That', 'ytv'],
+    ['Kim Possible', 'disney'], ['Old Runner', 'nickelodeon'], ['Rugrats', 'nickelodeon'], ['Tele Clone', 'teletoon'], ['Teletoon Clone', 'teletoon'], ['iCarly', 'nickelodeon'],
   ].sort());
   const read = async (p) => JSON.parse(await readFile(join(cfg.outDir, 'retro', p), 'utf8'));
   const manifest = await read('manifest.json');
