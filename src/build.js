@@ -127,7 +127,7 @@ async function write(cfg, records, rejected) {
     ? r.videos.map((v) => row([r.name, v.title, v.released.slice(0, 10), v.sourceId, v.reason]))
     : [row([r.special ? 'special' : 'movie', r.name, r.date, r.sourceId, r.reason])]));
   await save('report.html', `<!doctype html>${style}<title>Christmas Vault audit</title><h1>Audit</h1><h2>Included (${included.length})</h2><table>${included.join('')}</table><h2>Rejected near-misses (${rejected.length})</h2><table>${rejected.map((r) => row([r.show, r.name, r.id, r.reason])).join('')}</table>`);
-  await save('index.html', `<!doctype html>${style}<title>Christmas Vault</title><img src="assets/logo.png" width="128" alt=""><h1>Christmas Vault</h1><p>Add this URL in Nuvio:</p><p><code>${esc(cfg.baseUrl)}/manifest.json</code></p><p><a href="report.html">Audit report</a></p><p>Metadata from <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://www.wikidata.org">Wikidata</a>, Cinemeta and <a href="https://www.tvmaze.com">TVmaze</a>.</p>`);
+  await save('index.html', `<!doctype html>${style}<title>Holiday Vault</title><img src="assets/logo.png" width="128" alt=""><h1>Holiday Vault</h1><p>Add this URL in Nuvio:</p><p><code>${esc(cfg.baseUrl)}/manifest.json</code></p><p><a href="report.html">Audit report</a></p><p>Metadata from <a href="https://www.wikipedia.org">Wikipedia</a>, <a href="https://www.wikidata.org">Wikidata</a>, Cinemeta and <a href="https://www.tvmaze.com">TVmaze</a>.</p>`);
   await save('.nojekyll', '');
   await cp('assets', join(cfg.outDir, 'assets'), { recursive: true });
 }

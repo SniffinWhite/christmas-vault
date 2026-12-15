@@ -68,8 +68,8 @@ export function manifest(built, baseUrl) {
   return {
     id: 'community.christmasvault',
     version: '1.0.0',
-    name: 'Christmas Vault',
-    description: 'A dedicated Christmas entertainment discovery library covering 1980–2026. Discovery and metadata only: no streams. Data from Wikipedia, Wikidata, Cinemeta and TVmaze (CC BY-SA).',
+    name: 'Holiday Vault',
+    description: 'The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Festive movies, TV specials and episodes, 1980–2026. Data from Wikipedia, Wikidata, Cinemeta and TVmaze.',
     logo: `${baseUrl}/assets/logo.png`,
     background: `${baseUrl}/assets/background.png`,
     resources: [

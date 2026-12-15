@@ -93,7 +93,7 @@ test('build, serve and check every catalog', async (t) => {
   const names = async (path) => (await get(path)).metas.map((x) => x.name);
 
   const manifest = await get('/manifest.json');
-  assert.equal(manifest.name, 'Christmas Vault');
+  assert.equal(manifest.name, 'Holiday Vault');
   assert.equal(manifest.catalogs.length, CATALOGS.length);
 
   const everything = [];

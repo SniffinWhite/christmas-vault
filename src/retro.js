@@ -1,4 +1,4 @@
-// Retro Rewind: cartoons and live-action kids' shows that premiered 1990-2010 (TVmaze, no key).
+// Retro Zone: cartoons and live-action kids' shows that premiered 1990-2010 (TVmaze, no key).
 import { mkdir, readFile, writeFile, cp } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -109,7 +109,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
       },
     });
   }
-  if (records.length < min) throw new Error(`Only ${records.length} shows found; not publishing Retro Rewind`);
+  if (records.length < min) throw new Error(`Only ${records.length} shows found; not publishing Retro Zone`);
 
   const out = join(cfg.outDir, 'retro');
   const base = `${cfg.baseUrl}/retro`;
@@ -152,22 +152,22 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
   }
 
   await save('manifest.json', {
-    id: ADDON_ID, version: '1.0.0', name: 'Retro Rewind',
-    description: "Cartoons and kids' shows from 1990-2010. Discovery only: no streams. Data from TVmaze (CC BY-SA).",
+    id: ADDON_ID, version: '1.0.0', name: 'Retro Zone',
+    description: "The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Cartoons and kids' shows, 1990–2010, by network. Data from TVmaze.",
     logo: `${base}/art/logo.png`,
     resources: ['catalog', { name: 'meta', types: ['series'], idPrefixes: ['cvr'] }],
     types: ['series'],
     catalogs,
   });
   await save('collection.json', [{
-    id: 'retro-rewind', title: 'Retro Rewind', viewMode: 'TABBED_GRID', showAllTab: true,
+    id: 'retro-rewind', title: 'Retro Zone', viewMode: 'TABBED_GRID', showAllTab: true,
     folders: catalogs.map((c) => ({
       id: c.id, title: c.name, coverImageUrl: `${base}/art/${c.id}.png`, tileShape: 'landscape', hideTitle: true,
       sources: [{ provider: 'addon', addonId: ADDON_ID, type: 'series', catalogId: c.id }],
     })),
   }]);
   await cp('assets/retro', join(out, 'art'), { recursive: true });
-  log(`Retro Rewind: ${records.length} shows -> ${out}/`);
+  log(`Retro Zone: ${records.length} shows -> ${out}/`);
   return records;
 }
 

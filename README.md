@@ -1,67 +1,63 @@
-# Christmas Vault
+# Holiday Vault + Retro Zone
 
-A Nuvio (Stremio protocol) add-on for Christmas movies, TV specials and TV episodes, 1980-2026.
-Discovery and metadata only. It provides no streams, collects no data and scrapes no sites.
+**The #1 addon for all your retro and festive movies, TV shows and specials.**
+Miss feeling like a kid? Sick and tired of hunting for all those festive episodes and specials?
+This is the addon for you!
+
+Two free addons for [Nuvio](https://nuvio.tv), built from one repo. Discovery only: they list titles and details,
+and your own addons provide any streams. No account, no API key, no tracking.
+
+| | Holiday Vault | Retro Zone |
+|---|---|---|
+| What | Christmas movies, TV specials and verified Christmas episodes, 1980-2026 | Cartoons and kids' shows that premiered 1990-2010 |
+| Browse by | Movies, Specials, Episodes, Animated, Horror, Comedy, Romance, Classics, Family, Action; filter by year | One folder per network; filter by Cartoons, Live Action, decade, year |
+| Addon link | `https://sniffinwhite.github.io/holiday-vault-retro-zone/manifest.json` | `https://sniffinwhite.github.io/holiday-vault-retro-zone/retro/manifest.json` |
+
+Retro Zone also has a ready-made Nuvio collection with cover art:
+`https://sniffinwhite.github.io/holiday-vault-retro-zone/retro/collection.json`
+
+## Install
+1. In Nuvio open **Settings > Addons > Add Addon**, paste a link from the table, and confirm.
+2. For the Retro Zone collection, import the `collection.json` link in Nuvio's collection settings.
+3. Keep these addons **below** your existing ones so those stay first choice for movie details.
+
+## Retro Zone networks
+Nickelodeon, Disney Channel, Cartoon Network, Adult Swim, Fox Kids, Kids' WB, Saturday Morning,
+PBS Kids, Family Channel, Teletoon, YTV, Treehouse TV, Boomerang.
+
+## Strict by design (Holiday Vault)
+Prefers leaving something out over showing the wrong thing. A title must be in a Wikipedia Christmas category and
+say Christmas in its title or text; an episode must say so in its title or summary. Generic winter shows,
+Thanksgiving, New Year and ordinary December episodes are excluded. Every decision is listed with its reason at
+`.../holiday-vault-retro-zone/report.html`.
 
 ## How it works
-A daily GitHub Actions job reads Wikipedia, Wikidata, Cinemeta and TVmaze, filters for Christmas relevance and publishes
-static JSON files to GitHub Pages (free, HTTPS, CORS enabled). No server to run.
+A daily GitHub Actions job reads Wikipedia, Wikidata, Cinemeta and TVmaze, filters, and publishes static JSON to
+GitHub Pages (free, HTTPS, CORS enabled). There is no server to run.
 
-## Setup
-No API keys or accounts other than GitHub are needed.
+## Fix or add something
+- `data/overrides.json`: force a movie or episode in or out (ids are in the audit report).
+- `data/shows.txt`: TV series always scanned for Christmas episodes.
+- `data/retro-shows.txt`: shows to force into a Retro Zone folder (`Name | folder-id`).
 
-1. Settings > Pages > Source: **GitHub Actions**.
-2. Actions tab > "Build and publish Christmas Vault" > Run workflow (it also runs on every push and daily).
-   The first build takes roughly 30-60 minutes.
-3. Manifest URL: `https://sniffinwhite.github.io/christmas-vault/manifest.json`
+## Run it yourself
+Fork the repo, then Settings > Pages > Source: **GitHub Actions**, then Actions > "Build and publish Holiday Vault
+and Retro Zone" > Run workflow (first build about 30 minutes). Your links use your own GitHub name and repo name.
 
-## Install in Nuvio
-Settings > Addons (or nuvio.tv > Account > Addons) > Add Addon > paste the manifest URL.
-Keep it **below** your existing add-ons so they stay first choice for movie details.
+    npm test              # offline tests with fake data
+    npm run build         # Holiday Vault into dist/
+    npm run build:retro   # Retro Zone into dist/retro/
+    npm run verify        # check every catalog
+    npm start             # serve dist/ at http://127.0.0.1:7000/manifest.json
 
-## Check the results
-- `https://sniffinwhite.github.io/christmas-vault/report.html` lists every included item with the reason, and rejected near-misses.
-- To fix a mistake, edit `data/overrides.json` with the id from the report, or add shows to `data/shows.txt`.
-
-## Test on your own computer (Node 20+)
-    npm test                  # offline tests with fake data
-    npm run build             # real data
-    npm run verify            # checks every catalog
-    npm start                 # http://127.0.0.1:7000/manifest.json (same computer only, not HTTPS)
-    npm run verify -- https://sniffinwhite.github.io/christmas-vault   # check the live site
-
-## Catalogs
-Movies, TV Specials, TV Episodes, Animated, Horror, Comedy, Romance, Classics, Family, Action & Adventure.
-Animated and Family appear once for movies and once for series. Filter by year; specials and episodes
-also filter by kind.
-
-## Folders
-    src/       config, fetching/cache, Christmas filter, movie sources, TVmaze, catalogs, build, verify, server
-    data/      seed show list and manual overrides
-    test/      filter tests and an end-to-end test
-    assets/    logo and background
-    .github/   daily build and publish
+Node 20 or newer. Folders: `src/` code, `data/` lists and overrides, `test/` tests, `assets/` artwork, `.github/` automation.
 
 ## Known limits
-- Coverage is large but not complete: seed shows plus popular English-language series (`MAX_SHOWS`, `LANGUAGES`).
-- Movies and specials are those in Wikipedia's Christmas categories, so titles without an article are missing
-  (add them by IMDb id in `data/overrides.json`).
-- Episode filtering reads titles and synopses. An episode whose description never says Christmas is missed.
-- "Classics" means released by 2009, rating 6+, and a Wikipedia article in 8+ languages.
-- Specials means standalone programmes of 70 minutes or less. Kind filters (variety, reunion, network...) are
-  inferred from genres, text and Wikidata, so they are approximate.
-- Episode numbering comes from TVmaze; where it differs from IMDb, a stream add-on may pick the wrong episode.
-  Season specials have no stream match.
+- Coverage is large but not complete: Christmas movies come from Wikipedia's categories; episodes come from your seed
+  list plus popular English-language series.
+- "Fox Kids" is Fox's children's shows; TVmaze does not separate the Fox Kids block from the rest of Fox.
+- Episode numbering comes from TVmaze and can differ from IMDb, so a stream addon may pick the wrong episode.
 - GitHub pauses scheduled jobs after 60 days without repo activity; re-enable it in the Actions tab.
 
 ## Credits
-TV data: TVmaze (CC BY-SA 4.0). Title lists: Wikipedia (CC BY-SA) and Wikidata (CC0). Movie details:
-Stremio's Cinemeta add-on.
-
-## Retro Rewind
-A separate add-on in this repo: cartoons and kids' shows that premiered 1990-2010, one folder per network
-(Nickelodeon, Disney Channel, Cartoon Network, Adult Swim, Fox Kids, Kids' WB, Saturday Morning, PBS Kids, Family Channel,
-Teletoon, YTV, Treehouse, Boomerang). Filters: Cartoons / Live Action, decade, year.
-Manifest: `https://sniffinwhite.github.io/christmas-vault/retro/manifest.json`
-Nuvio collection file: `https://sniffinwhite.github.io/christmas-vault/retro/collection.json`
-Force shows in with `data/retro-shows.txt`.
+TV data: TVmaze (CC BY-SA 4.0). Title lists: Wikipedia (CC BY-SA) and Wikidata (CC0). Movie details: Stremio's Cinemeta.

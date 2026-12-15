@@ -32,5 +32,5 @@ export function createAddonServer(dir) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const cfg = loadConfig();
-  createAddonServer(cfg.outDir).listen(cfg.port, () => console.log(`Christmas Vault: http://127.0.0.1:${cfg.port}/manifest.json`));
+  createAddonServer(cfg.outDir).listen(cfg.port, () => console.log(`Holiday Vault: http://127.0.0.1:${cfg.port}/manifest.json`));
 }

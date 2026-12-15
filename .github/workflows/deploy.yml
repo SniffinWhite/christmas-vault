@@ -1,4 +1,4 @@
-name: Build and publish Christmas Vault
+name: Build and publish Holiday Vault and Retro Zone
 on:
   push:
     branches: [main]

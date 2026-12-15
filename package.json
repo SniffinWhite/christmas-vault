@@ -1,9 +1,9 @@
 {
-  "name": "christmas-vault",
+  "name": "holiday-vault-retro-zone",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A dedicated Christmas entertainment discovery library covering 1980-2026.",
+  "description": "Holiday Vault and Retro Zone: Nuvio addons for festive and retro movies, TV shows and specials.",
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node src/build.js",
