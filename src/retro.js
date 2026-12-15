@@ -56,7 +56,7 @@ export function folderFor(show) {
 
 const kindOf = (r) => (r.type === 'Animation' ? 'Cartoons' : 'Live Action');
 
-const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const norm = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '').replace(/^(the|disneys)/, '');
 const strip = (s) => (s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 const eligible = (s, cfg) => s.premiered >= EARLIEST && s.premiered <= TO && (!s.ended || s.ended >= FROM || s.premiered >= FROM)
   && (!s.language || cfg.languages.includes(s.language))
@@ -89,6 +89,10 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     if (show && FOLDERS.some((f) => f.id === folder)) picked.set(show.id, { show, folder });
     else log(`seed not found: ${name}`);
   }
+
+  // Wrong fits to drop, one name per line in data/retro-block.txt.
+  const blocked = new Set((await readFile('data/retro-block.txt', 'utf8').catch(() => '')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map(norm));
+  for (const [id, { show }] of [...picked]) if (blocked.has(norm(show.name))) picked.delete(id);
 
   const records = [];
   const seen = new Set();

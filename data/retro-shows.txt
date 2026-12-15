@@ -129,7 +129,8 @@ Class of 3000 | cartoon-network
 Squirrel Boy | cartoon-network
 Chowder | cartoon-network
 The Marvelous Misadventures of Flapjack | cartoon-network
-Total Drama Island | cartoon-network
+Total Drama | cartoon-network
+Total Drama: Action | cartoon-network
 Time Squad | cartoon-network
 Sheep in the Big City | cartoon-network
 Mike, Lu & Og | cartoon-network
@@ -187,7 +188,7 @@ Check It Out! with Dr. Steve Brule | adult-swim
 Atomic Betty | teletoon
 Johnny Test | teletoon
 6teen | teletoon
-Total Drama Island | teletoon
+Total Drama | teletoon
 Stoked | teletoon
 Jacob Two-Two | teletoon
 Chilly Beach | teletoon
@@ -208,7 +209,6 @@ Mona the Vampire | teletoon
 Blazing Dragons | teletoon
 Max & Ruby | teletoon
 The Cramp Twins | teletoon
-Ed, Edd n Eddy | teletoon
 Producing Parker | teletoon
 Sidekick | teletoon
 Wayside | teletoon
@@ -216,6 +216,7 @@ Dennis and Gnasher | teletoon
 Bad Dog | teletoon
 George of the Jungle | teletoon
 Inspector Gadget | teletoon
+The Ren and Stimpy Show | nickelodeon
 The Raccoons | teletoon
 Rolie Polie Olie | teletoon
 # --- YTV
@@ -224,6 +225,7 @@ The Zack Files | ytv
 Real Kids, Real Adventures | ytv
 Ready or Not | ytv
 Black Hole High | ytv
+Black Hole High (2004) | ytv
 Mystery Hunters | ytv
 The Odyssey | ytv
 Vampire High | ytv
