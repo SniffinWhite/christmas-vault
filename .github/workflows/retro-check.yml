@@ -15,6 +15,7 @@ jobs:
         env:
           BASE_URL: https://sniffinwhite.github.io/christmas-vault
       - run: |
+          node src/retro-diag.js
           cd dist/retro
           echo "folders in collection:"; node -e "const c=require('./collection.json')[0];console.log(c.folders.map(f=>f.title).join(', '))"
           ls catalog/series | head -20; ls meta/series 2>/dev/null | wc -l
