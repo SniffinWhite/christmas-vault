@@ -15,7 +15,7 @@ jobs:
         env:
           BASE_URL: https://sniffinwhite.github.io/holiday-vault-retro-zone
       - run: |
-          node src/retro-diag.js
+          node src/retro-list.js
           cd dist/retro
           echo "folders in collection:"; node -e "const c=require('./collection.json')[0];console.log(c.folders.map(f=>f.title).join(', '))"
           ls catalog/series | head -20; ls meta/series 2>/dev/null | wc -l
