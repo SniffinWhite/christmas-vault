@@ -1,0 +1,116 @@
+// Show lists taken from Wikipedia "programs broadcast by ..." pages (former programming only).
+const WIKI = 'https://en.wikipedia.org/w/api.php';
+const TVMAZE = 'https://api.tvmaze.com';
+const HEADERS = { 'User-Agent': 'ChristmasVault/1.0 (https://github.com/SniffinWhite/christmas-vault)' };
+
+export const WINDOW = { from: 1990, to: 2010, earliest: 1985 };
+
+// folder id -> Wikipedia pages, and the TVmaze network names that count as a confirming match.
+export const SOURCES = {
+  ytv: { pages: ['List_of_programs_broadcast_by_YTV'], net: /ytv/i },
+  'cartoon-network': { pages: ['List_of_programs_broadcast_by_Cartoon_Network'], net: /cartoon network|boomerang|adult swim|toonami/i },
+  // The Télétoon article itself only lists blocks; the dedicated list page holds the shows.
+  teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i },
+  nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i },
+};
+
+export const norm = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '').replace(/^(the|disneys)/, '');
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '–', mdash: '—' };
+const decode = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&([a-z]+);/gi, (m, n) => ENT[n.toLowerCase()] ?? m);
+export const textOf = (html) => decode(html.replace(/<sup[^>]*>[\s\S]*?<\/sup>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ''))
+  .replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+const cleanTitle = (s) => s.replace(/[*†‡§#^]+$/g, '').replace(/^["“]|["”]$/g, '').trim();
+const years = (s) => [...s.matchAll(/\b(19|20)\d{2}\b/g)].map((m) => Number(m[0]));
+const ONGOING = /present|tba|tbd|ongoing|current/i;
+
+/** One entry: {title, from, to, current}. `to` is null when unknown. */
+function entry(title, startText, endText) {
+  const ys = years(startText);
+  if (!title || title.length > 90 || !ys.length) return null;
+  const end = endText === undefined ? startText : endText;
+  const current = ONGOING.test(end);
+  const endYears = years(end);
+  return { title, from: ys[0], to: current ? null : endText === undefined ? (ys.length > 1 ? ys.at(-1) : null) : (endYears.at(-1) ?? null), current };
+}
+
+export function parseTables(html) {
+  const out = [];
+  for (const [, table] of html.matchAll(/<table[^>]*wikitable[^>]*>([\s\S]*?)<\/table>/gi)) {
+    const rows = [...table.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)].map((r) => [...r[1].matchAll(/<(t[dh])[^>]*>([\s\S]*?)<\/\1>/gi)].map((c) => ({ tag: c[1].toLowerCase(), text: textOf(c[2]) })));
+    const hi = rows.findIndex((r) => r.length > 1 && r.every((c) => c.tag === 'th'));
+    if (hi < 0) continue;
+    const head = rows[hi].map((c) => c.text.toLowerCase());
+    if (head.some((h) => /current season/.test(h))) continue;
+    const iEnd = head.findIndex((h) => /finale|ended|end date/.test(h));
+    const iAired = head.findIndex((h) => /aired|started|year/.test(h));
+    const iStart = head.findIndex((h) => /premiere|started|first/.test(h));
+    if (iEnd < 0 && iAired < 0) continue; // upcoming / source-only tables
+    for (const r of rows.slice(hi + 1)) {
+      if (r.length < 2) continue;
+      const title = cleanTitle(r[0].text);
+      const e = iEnd >= 0 && iStart >= 0 ? entry(title, r[iStart]?.text || '', r[iEnd]?.text || '') : entry(title, r[iAired]?.text || '');
+      if (e) out.push({ ...e, kind: 'table' });
+    }
+  }
+  return out;
+}
+
+/** Bullet lists under a "Former ..." heading: "Title (Month D, YYYY)" or "Title (YYYY-YYYY)". */
+export function parseBullets(html) {
+  const out = [];
+  const marks = [...html.matchAll(/<h([2-4])[^>]*>([\s\S]*?)<\/h\1>/gi)].map((m) => ({ at: m.index, level: +m[1], text: textOf(m[2]) }));
+  for (let i = 0; i < marks.length; i++) {
+    // The section is "former" when its own heading or the nearest higher heading says so.
+    let chain = marks[i].text;
+    for (let j = i - 1, lvl = marks[i].level; j >= 0 && lvl > 2; j--) if (marks[j].level < lvl) { chain = `${marks[j].text} > ${chain}`; lvl = marks[j].level; }
+    if (!/former|defunct|past programming/i.test(chain) || /current|upcoming/i.test(chain.split('>').at(-1) + chain.split('>')[0].replace(/former/i, ''))) continue;
+    const body = html.slice(marks[i].at, marks[i + 1]?.at ?? html.length);
+    for (const [, li] of body.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)) {
+      const t = textOf(li);
+      const m = t.match(/^(.*?)\s*\(([^()]*(?:19|20)\d{2}[^()]*)\)/);
+      if (!m) continue;
+      const e = entry(cleanTitle(m[1]), m[2]);
+      if (e) out.push({ ...e, kind: 'list' });
+    }
+  }
+  return out;
+}
+
+/** Former programming that was on air during 1990-2010. */
+export function inWindow(e) {
+  if (e.current) return false;
+  if (e.from >= WINDOW.from && e.from <= WINDOW.to) return true;
+  return e.from >= WINDOW.earliest && e.from < WINDOW.from && e.to != null && e.to >= WINDOW.from;
+}
+
+export async function fetchEntries(getJson, pages, log = () => {}) {
+  const all = [];
+  for (const page of pages) {
+    const q = new URLSearchParams({ action: 'parse', format: 'json', formatversion: '2', prop: 'text', redirects: '1', page });
+    const data = await getJson(`${WIKI}?${q}`, { ttlDays: 1, headers: HEADERS });
+    if (data?.error) { log(`Wikipedia page not available: ${page} (${data.error.info})`); continue; }
+    const html = data?.parse?.text;
+    if (!html) { log(`Wikipedia page empty: ${page}`); continue; }
+    const found = [...parseTables(html), ...parseBullets(html)];
+    log(`  ${data.parse.title}: ${found.length} former entries`);
+    all.push(...found);
+  }
+  const seen = new Set();
+  return all.filter((e) => { const k = `${norm(e.title)}|${e.from}`; return seen.has(k) ? false : (seen.add(k), true); });
+}
+
+/** Look each title up on TVmaze: same name, premiere year within one year of Wikipedia's. */
+export async function matchShows(getJson, entries, netRe) {
+  const matched = [];
+  const unmatched = [];
+  for (const e of entries) {
+    const res = (await getJson(`${TVMAZE}/search/shows?q=${encodeURIComponent(e.title)}`, { ttlDays: 30 })) || [];
+    const cands = res.map((r) => r.show).filter((s) => norm(s.name) === norm(e.title) && s.premiered && Math.abs(Number(s.premiered.slice(0, 4)) - e.from) <= 1);
+    const show = cands.find((s) => netRe.test(s.network?.name || s.webChannel?.name || '')) || cands[0];
+    if (show) matched.push({ show, entry: e });
+    else unmatched.push(e);
+  }
+  return { matched, unmatched };
+}

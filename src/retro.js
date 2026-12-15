@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
+import { SOURCES, fetchEntries, inWindow, matchShows, norm } from './wikilists.js';
 
 const API = 'https://api.tvmaze.com';
 const ADDON_ID = 'community.retrorewind';
@@ -56,13 +57,12 @@ export function folderFor(show) {
 
 const kindOf = (r) => (r.type === 'Animation' ? 'Cartoons' : 'Live Action');
 
-const norm = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '').replace(/^(the|disneys)/, '');
 const strip = (s) => (s || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').trim();
 const eligible = (s, cfg) => s.premiered >= EARLIEST && s.premiered <= TO && (!s.ended || s.ended >= FROM || s.premiered >= FROM)
   && (!s.language || cfg.languages.includes(s.language))
   && !['News', 'Talk Show', 'Documentary', 'Sports', 'Award Show', 'Panel Show'].includes(s.type);
 
-export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = console.log, seedFile = 'data/retro-shows.txt', min = 150 } = {}) {
+export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = console.log, seedFile = 'data/retro-shows.txt', min = 150, wiki = false, reviewDir = 'review' } = {}) {
   const getJson = createClient({ cacheDir: cfg.cacheDir, fetchImpl, gaps });
   const shows = [];
   for (let page = 0; page < 1000; page++) {
@@ -88,6 +88,22 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     }
     if (show && FOLDERS.some((f) => f.id === folder)) picked.set(show.id, { show, folder });
     else log(`seed not found: ${name}`);
+  }
+
+  // Folders rebuilt from Wikipedia lists: ignore the TVmaze network guesses and seeds for them.
+  const review = [];
+  if (wiki) {
+    for (const [id, p] of [...picked]) if (SOURCES[p.folder]) picked.delete(id);
+    for (const [folder, src] of Object.entries(SOURCES)) {
+      log(`Wikipedia lists for ${folder}:`);
+      const entries = await fetchEntries(getJson, src.pages, log);
+      const wanted = entries.filter(inWindow);
+      const { matched, unmatched } = await matchShows(getJson, wanted, src.net);
+      for (const { show } of matched) picked.set(show.id, { show, folder });
+      review.push({ folder, former: entries.length, inWindow: wanted.length, matched: matched.length, unmatched: unmatched.map((e) => `${e.title} (${e.from})`) });
+      log(`REVIEW ${folder}: ${entries.length} former entries, ${wanted.length} in 1990-2010, ${matched.length} matched on TVmaze, ${unmatched.length} not matched`);
+      log(`UNMATCHED ${folder}: ${unmatched.map((e) => `${e.title} (${e.from})`).join('; ')}`);
+    }
   }
 
   // Wrong fits to drop, one name per line in data/retro-block.txt.
@@ -173,10 +189,14 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     })),
   }]);
   await cp('assets/retro', join(out, 'art'), { recursive: true });
+  if (wiki) {
+    await mkdir(reviewDir, { recursive: true });
+    await writeFile(join(reviewDir, 'retro-review.json'), JSON.stringify(review, null, 1));
+  }
   log(`Retro Zone: ${records.length} shows -> ${out}/`);
   return records;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
-  buildRetro().catch((e) => { console.error(`Build failed: ${e.message}`); process.exit(1); });
+  buildRetro(loadConfig(), { wiki: true }).catch((e) => { console.error(`Build failed: ${e.message}`); process.exit(1); });
 }
