@@ -4,6 +4,6 @@ Fries With That? | ytv
 Animaniacs | kids-wb
 Tiny Toon Adventures | kids-wb
 Batman: The Animated Series | kids-wb
-X-Men: The Animated Series | fox-kids
-Spider-Man | fox-kids
+X-Men | fox-kids
+Spider-Man: The Animated Series | fox-kids
 Goosebumps | fox-kids

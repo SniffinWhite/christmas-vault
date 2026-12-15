@@ -17,9 +17,11 @@ const SHOWS = [
   show(4, 'Fries With That', 'YTV', 'Scripted', '2004-01-01', { externals: {}, network: { name: 'YTV', country: { code: 'CA' } } }),
   show(8, 'Aqua Teen Clone', 'Adult Swim', 'Animation', '2001-09-09'),
   show(9, 'Teletoon Clone', 'Teletoon', 'Animation', '2003-01-01', { network: { name: 'Teletoon', country: { code: 'CA' } } }),
-  show(10, 'Fox Kids Clone', 'Fox Kids', 'Animation', '1995-01-01'),
+  show(10, 'Fox Kids Clone', 'FOX', 'Animation', '1995-01-01', { genres: ['Children'] }),
+  show(12, 'Fox Adult Clone', 'FOX', 'Animation', '1995-01-01'),
+  show(13, 'Tele Clone', 'Télé Toon', 'Animation', '2003-01-01', { network: { name: 'Télé Toon', country: { code: 'CA' } } }),
   show(11, 'Family Clone', 'Family Channel', 'Scripted', '2005-01-01', { network: { name: 'Family Channel', country: { code: 'CA' } } }),
-  show(5, 'The Simpsons Clone', 'FOX', 'Animation', '1999-01-01'),
+  show(5, 'Plain Clone', 'FOX', 'Animation', '1999-01-01'),
   show(6, 'Too Old', 'Nickelodeon', 'Animation', '1988-01-01'),
   show(7, 'Too New', 'Nickelodeon', 'Animation', '2012-01-01'),
 ];
@@ -36,7 +38,7 @@ test('retro: folders, date range and collection file', async (t) => {
   const records = await buildRetro(cfg, { fetchImpl, gaps: { 'api.tvmaze.com': 0 }, log: () => {}, min: 1 });
   assert.deepEqual(records.map((r) => [r.meta.name, r.folder]).sort(), [
     ['Aqua Teen Clone', 'adult-swim'], ['Family Clone', 'family'], ['Fox Kids Clone', 'fox-kids'], ['Fries With That', 'ytv'],
-    ['Kim Possible', 'disney'], ['Rugrats', 'nickelodeon'], ['Teletoon Clone', 'teletoon'], ['iCarly', 'nickelodeon'],
+    ['Kim Possible', 'disney'], ['Rugrats', 'nickelodeon'], ['Tele Clone', 'teletoon'], ['Teletoon Clone', 'teletoon'], ['iCarly', 'nickelodeon'],
   ].sort());
   const read = async (p) => JSON.parse(await readFile(join(cfg.outDir, 'retro', p), 'utf8'));
   const manifest = await read('manifest.json');

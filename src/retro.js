@@ -40,14 +40,16 @@ export function folderFor(show) {
   if (/^(kids'? wb|the wb)/i.test(net)) return kids || show.type === 'Animation' ? 'kids-wb' : null;
   if (/^pbs/i.test(net)) return kids ? 'pbs' : null;
   if (country === 'CA') {
-    if (/^teletoon/i.test(net)) return 'teletoon';
+    if (/^t[eé]l[eé][ -]?toon/i.test(net)) return 'teletoon';
     if (/^family( channel)?$/i.test(net)) return 'family';
     if (/^ytv$/i.test(net)) return 'ytv';
     if (/^treehouse/i.test(net)) return 'treehouse';
     return null;
   }
   // Broadcast networks also air adult shows, so require TVmaze's Children genre.
-  if (country === 'US' && /^(fox|abc|cbs|nbc|upn|the cw|syndication)$/i.test(net)) return kids ? 'saturday' : null;
+  // TVmaze files the Fox Kids / Fox Box / 4Kids TV blocks under plain "FOX".
+  if (country === 'US' && /^fox$/i.test(net)) return kids ? 'fox-kids' : null;
+  if (country === 'US' && /^(abc|cbs|nbc|upn|the cw|syndication)$/i.test(net)) return kids ? 'saturday' : null;
   return null;
 }
 
@@ -76,7 +78,12 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
   const seeds = (await readFile(seedFile, 'utf8')).split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   for (const line of seeds) {
     const [name, folder] = line.split('|').map((x) => x.trim());
-    const show = shows.find((s) => norm(s.name) === norm(name)); // most popular match first
+    let show = shows.find((s) => norm(s.name) === norm(name)); // most popular match first
+    if (!show) {
+      // Forced-in shows may lack a poster or language on TVmaze.
+      const hit = await getJson(`${API}/singlesearch/shows?q=${encodeURIComponent(name)}`, { ttlDays: 30 });
+      if (hit?.premiered >= FROM && hit.premiered <= TO) show = hit;
+    }
     if (show && FOLDERS.some((f) => f.id === folder)) picked.set(show.id, { show, folder });
     else log(`seed not found: ${name}`);
   }
@@ -94,7 +101,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
       year: Number(show.premiered.slice(0, 4)),
       meta: {
         id, type: 'series', name: show.name,
-        poster: show.image.original || show.image.medium,
+        poster: show.image?.original || show.image?.medium,
         description: strip(show.summary) || undefined,
         genres: show.genres,
         releaseInfo: show.premiered.slice(0, 4),
