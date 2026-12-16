@@ -101,14 +101,41 @@ export async function fetchEntries(getJson, pages, log = () => {}) {
   return all.filter((e) => { const k = `${norm(e.title)}|${e.from}`; return seen.has(k) ? false : (seen.add(k), true); });
 }
 
-/** Look each title up on TVmaze: same name, premiere year within one year of Wikipedia's. */
+const yearOf = (show) => Number(show.premiered.slice(0, 4));
+const SKIP_TITLE = /\b(shorts?|specials?|top 10|news|hits|rocks|rec room|hit list)\b/i;
+
+/** Name variants to try: as listed, without a "(...)" qualifier, without the channel's own name. */
+export function variants(title) {
+  const base = title.replace(/\s*\((?:original series|original|series|tv series|\d{4}|[^)]*(?:series|specials?|shorts?)[^)]*)\)\s*$/i, '').trim();
+  const bare = base.replace(/^(nickelodeon|ytv|cartoon network|teletoon|nick jr\.?|nick)\s+/i, '');
+  return [...new Set([title, base, bare])].filter(Boolean);
+}
+
+/**
+ * Look each title up on TVmaze by exact name. Wikipedia's date is when it reached that channel, which can be years
+ * after the real premiere, so a show may premiere up to 30 years earlier if it is a cartoon, a children's show or
+ * was on the channel's own network. A show can never premiere after it aired, so the later limit is one year.
+ */
 export async function matchShows(getJson, entries, netRe) {
   const matched = [];
   const unmatched = [];
   for (const e of entries) {
-    const res = (await getJson(`${TVMAZE}/search/shows?q=${encodeURIComponent(e.title)}`, { ttlDays: 30 })) || [];
-    const cands = res.map((r) => r.show).filter((s) => norm(s.name) === norm(e.title) && s.premiered && Math.abs(Number(s.premiered.slice(0, 4)) - e.from) <= 1);
-    const show = cands.find((s) => netRe.test(s.network?.name || s.webChannel?.name || '')) || cands[0];
+    if (SKIP_TITLE.test(e.title)) { unmatched.push(e); continue; }
+    let show = null;
+    for (const name of variants(e.title)) {
+      const res = (await getJson(`${TVMAZE}/search/shows?q=${encodeURIComponent(name)}`, { ttlDays: 30 })) || [];
+      const same = res.map((r) => r.show).filter((x) => norm(x.name) === norm(name) && x.premiered);
+      const onNet = (x) => netRe.test(x.network?.name || x.webChannel?.name || '');
+      const kidsy = (x) => x.type === 'Animation' || x.genres?.includes('Children');
+      const ok = same.filter((x) => {
+        const d = e.from - yearOf(x);
+        if (Math.abs(d) <= 1) return true;
+        if (d > 1 && d <= 30) return onNet(x) || kidsy(x);
+        return d < -1 && d >= -6 && onNet(x); // shorts or pilots aired before the series premiere
+      });
+      show = ok.find(onNet) || ok.sort((p, q) => Math.abs(e.from - yearOf(p)) - Math.abs(e.from - yearOf(q)))[0];
+      if (show) break;
+    }
     if (show) matched.push({ show, entry: e });
     else unmatched.push(e);
   }

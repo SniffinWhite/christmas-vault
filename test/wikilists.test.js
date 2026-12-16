@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTables, parseBullets, inWindow, matchShows } from '../src/wikilists.js';
+import { parseTables, parseBullets, inWindow, matchShows, variants } from '../src/wikilists.js';
 
 const table = (head, rows) => `<table class="wikitable"><tbody><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr>${rows.map((r) => `<tr>${r.map((c, i) => (i ? `<td>${c}</td>` : `<th scope="row"><a href="/x">${c}</a></th>`)).join('')}</tr>`).join('')}</tbody></table>`;
 
@@ -60,4 +60,22 @@ test('match: same name, premiere within a year, prefers the right network', asyn
   const r = await matchShows(getJson, [{ title: 'Doug', from: 1991 }, { title: 'Doug', from: 1996 }, { title: 'Nope', from: 1995 }], /nick/i);
   assert.deepEqual(r.matched.map((m) => m.show.id), [1, 2]);
   assert.deepEqual(r.unmatched.map((e) => e.title), ['Nope']);
+});
+
+test('match: late channel dates and title qualifiers', async () => {
+  const lib = {
+    'Courage the Cowardly Dog': [{ id: 7, name: 'Courage the Cowardly Dog', premiered: '1999-11-12', type: 'Animation', network: { name: 'Cartoon Network' } }],
+    Doug: [{ id: 8, name: 'Doug', premiered: '1991-08-11', type: 'Animation', network: { name: 'Nickelodeon' } }],
+    Fake: [{ id: 9, name: 'Fake', premiered: '1950-01-01', type: 'Scripted', network: { name: 'CBS' } }],
+  };
+  const getJson = async (url) => (lib[decodeURIComponent(url.split('q=')[1])] || []).map((show) => ({ show }));
+  const r = await matchShows(getJson, [
+    { title: 'Courage the Cowardly Dog', from: 2002 },
+    { title: 'Doug (original series)', from: 1992 },
+    { title: 'Fake', from: 2001 },
+    { title: 'Ben 10 shorts', from: 2007 },
+  ], /cartoon network|nick/i);
+  assert.deepEqual(r.matched.map((m) => m.show.id), [7, 8]);
+  assert.deepEqual(r.unmatched.map((e) => e.title), ['Fake', 'Ben 10 shorts']);
+  assert.ok(variants('Nickelodeon Guts').includes('Guts'));
 });
