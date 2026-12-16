@@ -5,14 +5,14 @@ const HEADERS = { 'User-Agent': 'ChristmasVault/1.0 (https://github.com/SniffinW
 
 export const WINDOW = { from: 1990, to: 2010, earliest: 1985 };
 
+// Every folder is additive: the Wikipedia lists add to the shows we already had and never remove any.
 // folder id -> Wikipedia pages, and the TVmaze network names that count as a confirming match.
 export const SOURCES = {
-  ytv: { pages: ['List_of_programs_broadcast_by_YTV'], net: /ytv/i },
-  'cartoon-network': { pages: ['List_of_programs_broadcast_by_Cartoon_Network'], net: /cartoon network|boomerang|adult swim|toonami/i },
+  ytv: { pages: ['List_of_programs_broadcast_by_YTV'], net: /ytv/i, additive: true },
+  'cartoon-network': { pages: ['List_of_programs_broadcast_by_Cartoon_Network'], net: /cartoon network|boomerang|adult swim|toonami/i, additive: true },
   // The Télétoon article itself only lists blocks; the dedicated list page holds the shows.
-  teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i },
-  nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i },
-  // Additive: keep what we already have and add whatever these lists contain beyond it.
+  teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i, additive: true },
+  nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i, additive: true },
   disney: { pages: ['List_of_programs_broadcast_by_Disney_Channel', 'List_of_programs_broadcast_by_Family_Channel_(Canada)'], net: /disney|family|playhouse|jetix|toon disney/i, additive: true },
   'adult-swim': { pages: ['List_of_programs_broadcast_by_Adult_Swim'], net: /adult swim|toonami|cartoon network/i, additive: true },
 };

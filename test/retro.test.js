@@ -68,5 +68,5 @@ test('retro: one show can sit in two network folders', async (t) => {
   const cfg = loadConfig({ OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache') });
   const records = await buildRetro(cfg, { fetchImpl, gaps: { 'api.tvmaze.com': 0, 'en.wikipedia.org': 0 }, log: () => {}, min: 1, wiki: true, reviewDir: join(dir, 'review') });
   assert.deepEqual(records.filter((r) => r.meta.name === 'Chowder').map((r) => r.folder).sort(), ['adult-swim', 'cartoon-network', 'disney', 'teletoon', 'ytv']);
-  assert.ok(!records.some((r) => r.meta.name === 'iCarly' && r.folder === 'nickelodeon'), 'Nickelodeon is rebuilt from its Wikipedia list only');
+  assert.ok(records.some((r) => r.meta.name === 'iCarly' && r.folder === 'nickelodeon'), 'existing shows are kept when Wikipedia lists are added');
 });
