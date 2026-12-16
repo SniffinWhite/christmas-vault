@@ -45,15 +45,15 @@ export function parseTables(html) {
     const hi = rows.findIndex((r) => r.length > 1 && r.every((c) => c.tag === 'th'));
     if (hi < 0) continue;
     const head = rows[hi].map((c) => c.text.toLowerCase());
-    if (head.some((h) => /current season/.test(h))) continue;
+    const isCurrent = head.some((h) => /current season/.test(h));
     const iEnd = head.findIndex((h) => /finale|ended|end date/.test(h));
     const iAired = head.findIndex((h) => /aired|started|year/.test(h));
     const iStart = head.findIndex((h) => /premiere|started|first/.test(h));
-    if (iEnd < 0 && iAired < 0) continue; // upcoming / source-only tables
+    if (iEnd < 0 && iAired < 0 && !isCurrent) continue; // upcoming / source-only tables
     for (const r of rows.slice(hi + 1)) {
       if (r.length < 2) continue;
       const title = cleanTitle(r[0].text);
-      const e = iEnd >= 0 && iStart >= 0 ? entry(title, r[iStart]?.text || '', r[iEnd]?.text || '') : entry(title, r[iAired]?.text || '');
+      const e = isCurrent ? entry(title, r[iStart >= 0 ? iStart : 1]?.text || '', 'present') : iEnd >= 0 && iStart >= 0 ? entry(title, r[iStart]?.text || '', r[iEnd]?.text || '') : entry(title, r[iAired]?.text || '');
       if (e) out.push({ ...e, kind: 'table' });
     }
   }
@@ -68,22 +68,24 @@ export function parseBullets(html) {
     // The section is "former" when its own heading or the nearest higher heading says so.
     let chain = marks[i].text;
     for (let j = i - 1, lvl = marks[i].level; j >= 0 && lvl > 2; j--) if (marks[j].level < lvl) { chain = `${marks[j].text} > ${chain}`; lvl = marks[j].level; }
-    if (!/former|defunct|past programming/i.test(chain) || /current|upcoming/i.test(chain.split('>').at(-1) + chain.split('>')[0].replace(/former/i, ''))) continue;
+    const top = chain.split('>')[0];
+    const kind = /upcoming|future|planned/i.test(chain) ? null : /former|defunct|past programming/i.test(top) ? 'former' : /current/i.test(top) ? 'current' : /former|defunct/i.test(chain) ? 'former' : null;
+    if (!kind) continue;
     const body = html.slice(marks[i].at, marks[i + 1]?.at ?? html.length);
     for (const [, li] of body.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)) {
       const t = textOf(li);
       const m = t.match(/^(.*?)\s*\(([^()]*(?:19|20)\d{2}[^()]*)\)/);
       if (!m) continue;
       const e = entry(cleanTitle(m[1]), m[2]);
-      if (e) out.push({ ...e, kind: 'list' });
+      if (e) out.push({ ...e, current: kind === 'current' || e.current, to: kind === 'current' ? null : e.to, kind: 'list' });
     }
   }
   return out;
 }
 
-/** Former programming that was on air during 1990-2010. */
+/** Programming that first aired from 1990 to 2010 (or earlier but still on air in 1990): former or still running. */
 export function inWindow(e) {
-  if (e.current) return false;
+  if (e.current) return e.from >= WINDOW.earliest && e.from <= WINDOW.to;
   if (e.from >= WINDOW.from && e.from <= WINDOW.to) return true;
   return e.from >= WINDOW.earliest && e.from < WINDOW.from && e.to != null && e.to >= WINDOW.from;
 }

@@ -25,7 +25,7 @@ ${table(['Title', 'Date(s) aired', 'Note(s)'], [['Aired Range', '1994–2008', '
 test('tables: only former tables, titles and years parsed', () => {
   const rows = parseTables(HTML);
   const names = rows.map((r) => r.title);
-  assert.ok(!names.includes('Bluey'), 'current table skipped');
+  assert.ok(names.includes('Bluey') && rows.find((r) => r.title === 'Bluey').current, 'current table parsed and flagged');
   assert.ok(!names.includes('Upcoming Show'), 'upcoming table skipped');
   assert.ok(names.includes("Rocko's Modern Life"));
   assert.ok(names.includes('The Adventures of Pete & Pete'));
@@ -40,14 +40,16 @@ test('tables: only former tables, titles and years parsed', () => {
 test('bullets: only under a former heading, with a year in parentheses', () => {
   const list = parseBullets(HTML.replace('<h2 id="f">Former programming</h2>', '<h2 id="f">Former programming</h2>'));
   assert.deepEqual(list.map((e) => e.title), ['Caillou', 'Ninjago']);
+  const cur = parseBullets('<h2>Current programming</h2><ul><li>SpongeBob SquarePants (May 1, 1999)</li></ul><h2>Upcoming programming</h2><ul><li>Soon (2027)</li></ul>');
+  assert.deepEqual(cur.map((e) => [e.title, e.current]), [['SpongeBob SquarePants', true]]);
   assert.equal(list[1].current, true);
   assert.equal(list[0].from, 1997);
 });
 
-test('window: former programming from 1990 to 2010 only', () => {
+test('window: programming from 1990 to 2010, former or still running', () => {
   const all = [...parseTables(HTML), ...parseBullets(HTML)];
   const kept = all.filter(inWindow).map((e) => e.title).sort();
-  assert.deepEqual(kept, ['Aired Range', 'Caillou', 'Old Late Eighties', "Rocko's Modern Life", 'The Adventures of Pete & Pete']);
+  assert.deepEqual(kept, ['Aired Range', 'Caillou', 'Old Late Eighties', "Rocko's Modern Life", 'Still Going', 'The Adventures of Pete & Pete']);
 });
 
 test('match: same name, premiere within a year, prefers the right network', async () => {
