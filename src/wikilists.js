@@ -133,7 +133,9 @@ export async function matchShows(getJson, entries, netRe) {
         if (d > 1 && d <= 30) return onNet(x) || kidsy(x);
         return d < -1 && d >= -6 && onNet(x); // shorts or pilots aired before the series premiere
       });
-      show = ok.find(onNet) || ok.sort((p, q) => Math.abs(e.from - yearOf(p)) - Math.abs(e.from - yearOf(q)))[0];
+      const exact = ok.filter((x) => Math.abs(e.from - yearOf(x)) <= 1); // a same-year match always beats a looser one
+      ok.sort((p, q) => Math.abs(e.from - yearOf(p)) - Math.abs(e.from - yearOf(q)));
+      show = exact.find(onNet) || exact[0] || ok.find(onNet) || ok[0];
       if (show) break;
     }
     if (show) matched.push({ show, entry: e });
