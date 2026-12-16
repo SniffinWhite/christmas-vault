@@ -12,6 +12,9 @@ export const SOURCES = {
   // The Télétoon article itself only lists blocks; the dedicated list page holds the shows.
   teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i },
   nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i },
+  // Additive: keep what we already have and add whatever these lists contain beyond it.
+  disney: { pages: ['List_of_programs_broadcast_by_Disney_Channel', 'List_of_programs_broadcast_by_Family_Channel_(Canada)'], net: /disney|family|playhouse|jetix|toon disney/i, additive: true },
+  'adult-swim': { pages: ['List_of_programs_broadcast_by_Adult_Swim'], net: /adult swim|toonami|cartoon network/i, additive: true },
 };
 
 export const norm = (s) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '').replace(/^(the|disneys)/, '');

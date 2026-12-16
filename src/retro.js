@@ -96,14 +96,23 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
   // Folders rebuilt from Wikipedia lists: ignore the TVmaze network guesses and seeds for them.
   const review = [];
   if (wiki) {
-    for (const [id, p] of [...picked]) if (SOURCES[p.folder]) picked.delete(id);
+    const before = new Map(); // folder -> names present before the Wikipedia lists are applied
+    for (const p of picked.values()) (before.get(p.folder) || before.set(p.folder, new Set()).get(p.folder)).add(p.show.name);
+    for (const [id, p] of [...picked]) if (SOURCES[p.folder] && !SOURCES[p.folder].additive) picked.delete(id);
     for (const [folder, src] of Object.entries(SOURCES)) {
       log(`Wikipedia lists for ${folder}:`);
       const entries = await fetchEntries(getJson, src.pages, log);
       const wanted = entries.filter(inWindow);
       const { matched, unmatched } = await matchShows(getJson, wanted, src.net);
       for (const { show } of matched) picked.set(`${show.id}:${folder}`, { show, folder });
-      review.push({ folder, former: entries.length, inWindow: wanted.length, matched: matched.length, unmatched: unmatched.map((e) => `${e.title} (${e.from})`) });
+      const after = new Set([...picked.values()].filter((p) => p.folder === folder).map((p) => p.show.name));
+      const was = before.get(folder) || new Set();
+      const added = [...after].filter((n) => !was.has(n)).sort();
+      const removed = [...was].filter((n) => !after.has(n)).sort();
+      review.push({ folder, former: entries.length, inWindow: wanted.length, matched: matched.length, added, removed, unmatched: unmatched.map((e) => `${e.title} (${e.from})`) });
+      log(`CHANGE ${folder}: was ${was.size}, now ${after.size}, added ${added.length}, removed ${removed.length}`);
+      log(`ADDED ${folder}: ${added.join('; ')}`);
+      log(`REMOVED ${folder}: ${removed.join('; ')}`);
       log(`REVIEW ${folder}: ${entries.length} former entries, ${wanted.length} in 1990-2010, ${matched.length} matched on TVmaze, ${unmatched.length} not matched`);
       log(`UNMATCHED ${folder}: ${unmatched.map((e) => `${e.title} (${e.from})`).join('; ')}`);
     }
