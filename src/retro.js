@@ -75,7 +75,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
   const picked = new Map();
   for (const s of shows) {
     const folder = folderFor(s);
-    if (folder) picked.set(s.id, { show: s, folder });
+    if (folder) picked.set(`${s.id}:${folder}`, { show: s, folder });
   }
   const seeds = (await readFile(seedFile, 'utf8')).split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   for (const line of seeds) {
@@ -86,7 +86,10 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
       const hit = await getJson(`${API}/singlesearch/shows?q=${encodeURIComponent(name)}`, { ttlDays: 30 });
       if (hit?.premiered >= EARLIEST && hit.premiered <= TO) show = hit;
     }
-    if (show && FOLDERS.some((f) => f.id === folder)) picked.set(show.id, { show, folder });
+    if (show && FOLDERS.some((f) => f.id === folder)) {
+      for (const k of [...picked.keys()]) if (k.startsWith(`${show.id}:`)) picked.delete(k); // a seed overrides the network guess
+      picked.set(`${show.id}:${folder}`, { show, folder });
+    }
     else log(`seed not found: ${name}`);
   }
 
@@ -99,7 +102,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
       const entries = await fetchEntries(getJson, src.pages, log);
       const wanted = entries.filter(inWindow);
       const { matched, unmatched } = await matchShows(getJson, wanted, src.net);
-      for (const { show } of matched) picked.set(show.id, { show, folder });
+      for (const { show } of matched) picked.set(`${show.id}:${folder}`, { show, folder });
       review.push({ folder, former: entries.length, inWindow: wanted.length, matched: matched.length, unmatched: unmatched.map((e) => `${e.title} (${e.from})`) });
       log(`REVIEW ${folder}: ${entries.length} former entries, ${wanted.length} in 1990-2010, ${matched.length} matched on TVmaze, ${unmatched.length} not matched`);
       log(`UNMATCHED ${folder}: ${unmatched.map((e) => `${e.title} (${e.from})`).join('; ')}`);
@@ -116,8 +119,8 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     const imdb = /^tt\d+$/.test(show.externals?.imdb || '') ? show.externals.imdb : null;
     // With an IMDb id the user's usual metadata and stream add-ons handle the full series.
     const id = imdb || `cvr${show.id}`;
-    if (seen.has(id)) continue;
-    seen.add(id);
+    if (seen.has(`${id}|${folder}`)) continue; // a show may sit in more than one network folder
+    seen.add(`${id}|${folder}`);
     records.push({
       folder, tvmaze: show.id, type: show.type,
       year: Math.max(1990, Number(show.premiered.slice(0, 4))),

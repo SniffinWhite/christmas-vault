@@ -50,3 +50,23 @@ test('retro: folders, date range and collection file', async (t) => {
   assert.equal((await read('catalog/series/nickelodeon/genre=Live Action.json')).metas.length, 1);
   assert.equal((await read('meta/series/cvr4.json')).meta.name, 'Fries With That');
 });
+
+test('retro: one show can sit in two network folders', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'rr-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const chowder = show(30, 'Chowder', 'Cartoon Network', 'Animation', '2007-11-02');
+  const page = (rows) => `<table class="wikitable"><tr><th>Title</th><th>Premiere date</th><th>Finale date</th></tr>${rows}</table>`;
+  const html = page('<tr><td>Chowder</td><td>November 2, 2007</td><td>August 7, 2010</td></tr>');
+  const fetchImpl = async (url) => {
+    const u = new URL(url);
+    let body = [];
+    if (u.hostname === 'en.wikipedia.org') body = { parse: { title: u.searchParams.get('page'), text: u.searchParams.get('page').includes('Nickelodeon') ? '' : html } };
+    else if (u.pathname === '/shows') body = u.searchParams.get('page') === '0' ? [chowder, ...SHOWS.slice(0, 3)] : null;
+    else if (u.pathname === '/search/shows') body = [{ show: chowder }];
+    return { ok: !!body, status: body ? 200 : 404, json: async () => body, headers: new Map() };
+  };
+  const cfg = loadConfig({ OUT_DIR: join(dir, 'dist'), CACHE_DIR: join(dir, 'cache') });
+  const records = await buildRetro(cfg, { fetchImpl, gaps: { 'api.tvmaze.com': 0, 'en.wikipedia.org': 0 }, log: () => {}, min: 1, wiki: true, reviewDir: join(dir, 'review') });
+  assert.deepEqual(records.filter((r) => r.meta.name === 'Chowder').map((r) => r.folder).sort(), ['cartoon-network', 'teletoon', 'ytv']);
+  assert.ok(!records.some((r) => r.meta.name === 'iCarly' && r.folder === 'nickelodeon'), 'Nickelodeon is rebuilt from its Wikipedia list only');
+});
