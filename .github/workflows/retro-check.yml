@@ -15,4 +15,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node src/research-xmas.js
+      - run: node src/research-tmdb.js
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
