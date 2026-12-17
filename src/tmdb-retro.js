@@ -2,6 +2,7 @@
 // shows that TVmaze / Wikipedia missed. Only shows with an IMDb id are added, so the user's normal
 // metadata and stream add-ons can open them.
 import { tmdbApi, normName } from './tmdb.js';
+import { SKIP_TITLE, variants, norm } from './wikilists.js';
 
 const IMG = 'https://image.tmdb.org/t/p';
 const KIDS = 10762, ANIM = 16;
@@ -90,4 +91,47 @@ export async function tmdbRetroShows(getJson, key, cfg, existing, folderFor, log
   await Promise.all(Array.from({ length: 6 }, worker));
   log(`TMDB retro: ${out.length} new show/folder pairs (skipped: ${stats.dup} already present, ${stats.noImdb} without IMDb id, ${stats.noFolder} on other networks, ${stats.errors} failed lookups)`);
   return out;
+}
+
+const toShow = (d, imdb, animated, genreNames) => ({
+  id: `tm${d.id}`, name: d.name, premiered: d.first_air_date, ended: d.in_production ? undefined : d.last_air_date,
+  type: animated ? 'Animation' : 'Scripted',
+  image: d.poster_path ? { original: `${IMG}/w500${d.poster_path}` } : undefined,
+  summary: d.overview, genres: genreNames, externals: { imdb },
+  rating: { average: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null },
+  weight: Math.min(100, Math.round((d.vote_count || 0) / 100)),
+});
+
+/**
+ * Wikipedia-listed shows that TVmaze could not match: find them on TMDB by exact name and a compatible
+ * premiere year. Only shows with an IMDb id are returned. Same year rules as the TVmaze matcher.
+ */
+export async function tmdbMatchEntries(getJson, key, entries, netRe, log = () => {}) {
+  const api = tmdbApi(getJson, key);
+  const found = [];
+  for (const e of entries) {
+    if (SKIP_TITLE.test(e.title)) continue;
+    let hit = null;
+    for (const name of variants(e.title)) {
+      const res = (await api('/search/tv', { query: name }, 30))?.results || [];
+      const same = res.filter((x) => norm(x.name) === norm(name) && x.first_air_date && x.original_language === 'en');
+      const ok = [];
+      for (const x of same) {
+        const d = e.from - Number(x.first_air_date.slice(0, 4));
+        const kidsy = (x.genre_ids || []).some((g) => g === KIDS || g === ANIM);
+        if (Math.abs(d) <= 1 || (d > 1 && d <= 30 && kidsy) || (d < -1 && d >= -6 && kidsy)) ok.push({ x, d: Math.abs(d) });
+      }
+      ok.sort((a, b) => a.d - b.d);
+      if (ok.length) { hit = ok[0].x; break; }
+    }
+    if (!hit) continue;
+    const d = await api(`/tv/${hit.id}`, { append_to_response: 'external_ids' }, 20 + (hit.id % 10));
+    const imdb = /^tt\d+$/.test(d?.external_ids?.imdb_id || '') ? d.external_ids.imdb_id : null;
+    if (!imdb || !d.first_air_date) continue;
+    if ((d.genres || []).some((g) => NOT_KIDS_SHOWS.has(g.id))) continue;
+    const genreNames = d.genres.map((g) => GENRE[g.name] || g.name);
+    found.push({ show: toShow(d, imdb, genreNames.includes('Animation'), genreNames), entry: e });
+  }
+  log(`  TMDB matched ${found.length} of ${entries.length} unmatched Wikipedia entries`);
+  return found;
 }

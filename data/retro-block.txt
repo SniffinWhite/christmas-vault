@@ -7,3 +7,10 @@ Studio DC - Almost Live
 Ultimate Car Build-Off
 Disney Channel Games
 Fender Bender 500
+# Per folder: wrong network for that folder only
+Dancing with the Stars | disney
+Kong: The Animated Series | disney
+Stargate Infinity | disney
+Action Man: A.T.O.M. | disney
+Power Rangers | nickelodeon
+Smoking Gun TV | adult-swim

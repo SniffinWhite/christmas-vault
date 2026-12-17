@@ -107,7 +107,7 @@ export async function fetchEntries(getJson, pages, log = () => {}) {
 }
 
 const yearOf = (show) => Number(show.premiered.slice(0, 4));
-const SKIP_TITLE = /((?<!your )\bshorts?$|\(specials?\)|\btop 10\b|\bnews\b|\bhits\b|\brocks\b|\brec room\b|\bhit list\b)/i;
+export const SKIP_TITLE = /((?<!your )\bshorts?$|\(specials?\)|\btop 10\b|\bnews\b|\bhits\b|\brocks\b|\brec room\b|\bhit list\b)/i;
 
 /** Name variants to try: as listed, without a "(...)" qualifier, without the channel's own name. */
 export function variants(title) {

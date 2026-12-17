@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
-import { tmdbRetroShows } from './tmdb-retro.js';
+import { tmdbRetroShows, tmdbMatchEntries } from './tmdb-retro.js';
 import { SOURCES, fetchEntries, inWindow, matchShows, norm } from './wikilists.js';
 
 const API = 'https://api.tvmaze.com';
@@ -106,6 +106,20 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
       const wanted = entries.filter(inWindow);
       const { matched, unmatched } = await matchShows(getJson, wanted, src.net);
       for (const { show } of matched) picked.set(`${show.id}:${folder}`, { show, folder });
+      if (process.env.TMDB_API_KEY) {
+        try {
+          const have = new Set([...picked.values()].map((p) => `${p.show.externals?.imdb || p.show.id}|${p.folder}`));
+          const extra = await tmdbMatchEntries(getJson, process.env.TMDB_API_KEY, unmatched, src.net, log);
+          for (const { show, entry } of extra) {
+            if (have.has(`${show.externals.imdb}|${folder}`)) continue;
+            picked.set(`${show.id}:${folder}`, { show, folder });
+            matched.push({ show, entry });
+            unmatched.splice(unmatched.indexOf(entry), 1);
+          }
+        } catch (e) {
+          log(`TMDB match failed for ${folder}: ${e.message}`);
+        }
+      }
       const after = new Set([...picked.values()].filter((p) => p.folder === folder).map((p) => p.show.name));
       const was = before.get(folder) || new Set();
       const added = [...after].filter((n) => !was.has(n)).sort();
@@ -135,8 +149,11 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
   }
 
   // Wrong fits to drop, one name per line in data/retro-block.txt.
-  const blocked = new Set((await readFile('data/retro-block.txt', 'utf8').catch(() => '')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map(norm));
-  for (const [id, { show }] of [...picked]) if (blocked.has(norm(show.name))) picked.delete(id);
+  // "Name" blocks a show everywhere; "Name | folder" only in that folder.
+  const blockLines = (await readFile('data/retro-block.txt', 'utf8').catch(() => '')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim()));
+  const blocked = new Set(blockLines.filter((b) => !b[1]).map((b) => norm(b[0])));
+  const blockedIn = new Set(blockLines.filter((b) => b[1]).map((b) => `${norm(b[0])}|${b[1]}`));
+  for (const [id, { show, folder }] of [...picked]) if (blocked.has(norm(show.name)) || blockedIn.has(`${norm(show.name)}|${folder}`)) picked.delete(id);
 
   const records = [];
   const seen = new Set();
