@@ -7,6 +7,8 @@ import { movieRecord, HEADERS } from './movies.js';
 const API = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
 const GENRE = { Kids: 'Children', 'Action & Adventure': 'Adventure', 'Sci-Fi & Fantasy': 'Fantasy' };
+// Bonus material, not an episode.
+const EXTRA = /\b(behind the (scenes|lens)|blu-?ray|disclaimer|idents?|deleted scenes?|making of|featurette|trailer|promo|interview|recap|prequel|sing-?along)\b/i;
 const strip = (s) => String(s || '').trim();
 export const normName = (s) => String(s).toLowerCase().replace(/&/g, 'and').replace(/^(the|a|an) /, '').replace(/[^a-z0-9]/g, '');
 
@@ -93,6 +95,7 @@ export function seriesFromTmdb(show, cfg) {
     for (const ep of season?.episodes || []) {
       const date = ep.air_date;
       if (!date || date < cfg.from || date > cfg.to || date > cfg.today) continue;
+      if (EXTRA.test(ep.name)) continue;
       const v = judgeEpisode({ title: ep.name, summary: ep.overview, airdate: date, showName: show.name });
       if (!v.ok) {
         if (/christmas|x-?mas|santa/i.test(`${ep.name} ${ep.overview}`)) rejected.push({ show: show.name, name: ep.name, id: `tmdb${ep.id}`, reason: v.reason });

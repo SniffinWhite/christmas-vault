@@ -35,3 +35,9 @@ test('a show we do not have becomes a new series', () => {
   const { series } = seriesFromTmdb(show, cfg);
   assert.equal(mergeSeries([], [series]).added.length, 1);
 });
+
+test('bonus material is not an episode', () => {
+  const s = { ...show, 'season/0': { episodes: [{ id: 21, name: 'Christmas Idents', overview: '', air_date: '2002-12-10', season_number: 0, episode_number: 2 }] } };
+  const { series } = seriesFromTmdb(s, cfg);
+  assert.ok(!series.videos.some((v) => /Idents/.test(v.title)));
+});

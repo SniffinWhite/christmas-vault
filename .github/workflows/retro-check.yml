@@ -18,12 +18,23 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .cache
-          key: metadata-${{ github.run_id }}
-          restore-keys: metadata-
+          key: preview-${{ github.run_id }}
+          restore-keys: preview-
+      - run: node src/wiki-debug.js
+        if: inputs.mode == 'debug'
       - run: npm test
-      - run: npm run build
+        if: inputs.mode != 'debug'
+      - run: npm run build:retro
+        if: inputs.mode != 'debug'
         env:
           BASE_URL: https://sniffinwhite.github.io/christmas-vault
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-      - run: npm run verify
-      - run: node src/summary.js
+      - run: node src/retro-list.js
+        if: inputs.mode != 'debug'
+      # Preview only: saved as a downloadable file, never published to the site.
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode != 'debug'
+        with:
+          name: retro-preview
+          path: |
+            dist/retro
+            review
