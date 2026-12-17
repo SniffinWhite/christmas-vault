@@ -8,7 +8,7 @@ const DAY = 86400_000;
 
 export function createClient({ cacheDir, fetchImpl = fetch, gaps = {} }) {
   const next = new Map(); // host -> earliest time of the next request
-  const gap = { 'api.tvmaze.com': 550, 'en.wikipedia.org': 200, 'www.wikidata.org': 200, 'v3-cinemeta.strem.io': 60, ...gaps };
+  const gap = { 'api.tvmaze.com': 550, 'en.wikipedia.org': 200, 'www.wikidata.org': 200, 'v3-cinemeta.strem.io': 60, 'api.themoviedb.org': 30, ...gaps };
 
   return async function getJson(url, { ttlDays = 1, headers = {} } = {}) {
     const key = createHash('sha1').update(url).digest('hex');

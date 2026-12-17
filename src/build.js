@@ -6,6 +6,7 @@ import { loadConfig } from './config.js';
 import { createClient } from './http.js';
 import { findTitles, addWikidata, movieRecord, confirm } from './movies.js';
 import { pickShows, scanShow } from './tvmaze.js';
+import { tmdbMovies, tmdbEpisodes, mergeSeries } from './tmdb.js';
 import { CATALOGS, buildCatalog, manifest, preview } from './catalogs.js';
 
 const PAGE = 100;
@@ -72,6 +73,23 @@ export async function build(cfg = loadConfig(), { fetchImpl, gaps, log = console
     }
     if (i && i % 200 === 0) log(`  ${i}/${shows.length}`);
   });
+  const tmdbKey = process.env.TMDB_API_KEY;
+  if (tmdbKey) {
+    log('Searching TMDB for missing Christmas movies, specials and episodes...');
+    try {
+      const m = await tmdbMovies(getJson, tmdbKey, cfg, log);
+      records.push(...m.records);
+      rejected.push(...m.rejected);
+      const e = await tmdbEpisodes(getJson, tmdbKey, cfg, log);
+      const merged = mergeSeries(records, e.records);
+      records.push(...merged.added);
+      rejected.push(...e.rejected);
+      log(`TMDB added ${m.records.length} movies/specials (before de-duplication), ${merged.added.length} new series, ${merged.addedEpisodes} episodes for existing series`);
+    } catch (err) {
+      log(`TMDB step failed, continuing without it: ${err.message}`);
+    }
+  } else log('No TMDB_API_KEY set; skipping TMDB.');
+
   if (errors > Math.max(5, (titles.length + shows.length) * 0.03)) throw new Error(`${errors} requests failed; not publishing a partial catalog`);
 
   const all = dedupe(records);

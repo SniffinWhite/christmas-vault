@@ -61,3 +61,7 @@ Node 20 or newer. Folders: `src/` code, `data/` lists and overrides, `test/` tes
 
 ## Credits
 TV data: TVmaze (CC BY-SA 4.0). Title lists: Wikipedia (CC BY-SA) and Wikidata (CC0). Movie details: Stremio's Cinemeta.
+
+## Credits
+
+Holiday Vault uses Wikipedia, Wikidata, Cinemeta, TVmaze and TMDB for metadata. This product uses the TMDB API but is not endorsed or certified by TMDB. The TMDB key is read from the `TMDB_API_KEY` GitHub Actions secret and is never stored in the repository.

@@ -15,6 +15,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node src/research-tmdb.js
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: metadata-${{ github.run_id }}
+          restore-keys: metadata-
+      - run: npm test
+      - run: npm run build
         env:
+          BASE_URL: https://sniffinwhite.github.io/christmas-vault
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      - run: npm run verify
+      - run: node src/summary.js

@@ -59,6 +59,7 @@ export async function scanShow(getJson, show, cfg, overrides, seasonalTtl = 7) {
     rejected,
     series: {
       id,
+      imdb: /^tt\d+$/.test(imdb || '') ? imdb : null,
       type: 'series',
       source: 'TVMaze',
       sourceId: show.id,

@@ -28,6 +28,7 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       - run: npm run verify
       - run: npm run build:retro
