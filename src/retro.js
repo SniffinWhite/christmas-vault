@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
+import { tmdbRetroShows } from './tmdb-retro.js';
 import { SOURCES, fetchEntries, inWindow, matchShows, norm } from './wikilists.js';
 
 const API = 'https://api.tvmaze.com';
@@ -118,13 +119,28 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     }
   }
 
+  // TMDB: kids' and cartoon shows TVmaze and Wikipedia did not have.
+  if (process.env.TMDB_API_KEY) {
+    try {
+      const added = await tmdbRetroShows(getJson, process.env.TMDB_API_KEY, cfg, [...picked.values()], folderFor, log);
+      const byFolder = new Map();
+      for (const a of added) {
+        picked.set(`${a.show.id}:${a.folder}`, { show: a.show, folder: a.folder });
+        (byFolder.get(a.folder) || byFolder.set(a.folder, []).get(a.folder)).push(a.show.name);
+      }
+      for (const [f, names] of byFolder) log(`TMDB ADDED ${f} (${names.length}): ${names.sort().join('; ')}`);
+    } catch (e) {
+      log(`TMDB retro step failed, continuing without it: ${e.message}`);
+    }
+  }
+
   // Wrong fits to drop, one name per line in data/retro-block.txt.
   const blocked = new Set((await readFile('data/retro-block.txt', 'utf8').catch(() => '')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map(norm));
   for (const [id, { show }] of [...picked]) if (blocked.has(norm(show.name))) picked.delete(id);
 
   const records = [];
   const seen = new Set();
-  for (const { show, folder } of [...picked.values()].sort((a, b) => b.show.weight - a.show.weight || a.show.id - b.show.id)) {
+  for (const { show, folder } of [...picked.values()].sort((a, b) => b.show.weight - a.show.weight || String(a.show.id).localeCompare(String(b.show.id)))) {
     const imdb = /^tt\d+$/.test(show.externals?.imdb || '') ? show.externals.imdb : null;
     // With an IMDb id the user's usual metadata and stream add-ons handle the full series.
     const id = imdb || `cvr${show.id}`;
@@ -187,7 +203,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
 
   await save('manifest.json', {
     id: ADDON_ID, version: '1.0.0', name: 'Retro Zone',
-    description: "The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Cartoons and kids' shows, 1990–2010, by network. Data from TVmaze.",
+    description: "The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Cartoons and kids' shows, 1990–2010, by network. Data from TVmaze, Wikipedia and TMDB.",
     logo: `${base}/art/logo.png`,
     resources: ['catalog', { name: 'meta', types: ['series'], idPrefixes: ['cvr'] }],
     types: ['series'],
