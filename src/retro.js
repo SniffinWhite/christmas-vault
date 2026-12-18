@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadConfig } from './config.js';
 import { createClient } from './http.js';
+import { loadSnapshot, snapshotRetro } from './snapshot.js';
 import { tmdbRetroShows, tmdbMatchEntries } from './tmdb-retro.js';
 import { SOURCES, fetchEntries, inWindow, matchShows, norm } from './wikilists.js';
 
@@ -148,6 +149,18 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     }
   }
 
+  // TVDB snapshot (taken while the key was valid; no key needed now).
+  const snap = loadSnapshot();
+  if (snap) {
+    const added = snapshotRetro(snap, [...picked.values()]);
+    const byFolder = new Map();
+    for (const a of added) {
+      picked.set(`${a.show.id}:${a.folder}`, { show: a.show, folder: a.folder });
+      (byFolder.get(a.folder) || byFolder.set(a.folder, []).get(a.folder)).push(a.show.name);
+    }
+    for (const [f, names] of byFolder) log(`TVDB ADDED ${f} (${names.length}): ${names.sort().join('; ')}`);
+  }
+
   // Wrong fits to drop, one name per line in data/retro-block.txt.
   // "Name" blocks a show everywhere; "Name | folder" only in that folder.
   const blockLines = (await readFile('data/retro-block.txt', 'utf8').catch(() => '')).split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim()));
@@ -220,7 +233,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
 
   await save('manifest.json', {
     id: ADDON_ID, version: '1.0.0', name: 'Retro Zone',
-    description: "The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Cartoons and kids' shows, 1990–2010, by network. Data from TVmaze, Wikipedia and TMDB.",
+    description: "The #1 addon for all your retro and festive movies, TV shows and specials. Miss feeling like a kid? Sick of hunting for festive episodes and specials? This is the addon for you! Discovery only: no streams. Cartoons and kids' shows, 1990–2010, by network. Data from TVmaze, Wikipedia, TMDB and TheTVDB.",
     logo: `${base}/art/logo.png`,
     resources: ['catalog', { name: 'meta', types: ['series'], idPrefixes: ['cvr'] }],
     types: ['series'],

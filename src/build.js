@@ -7,6 +7,7 @@ import { createClient } from './http.js';
 import { findTitles, addWikidata, movieRecord, confirm } from './movies.js';
 import { pickShows, scanShow } from './tvmaze.js';
 import { tmdbMovies, tmdbEpisodes, mergeSeries } from './tmdb.js';
+import { loadSnapshot, snapshotMovies, snapshotSeries } from './snapshot.js';
 import { CATALOGS, buildCatalog, manifest, preview } from './catalogs.js';
 
 const PAGE = 100;
@@ -89,6 +90,19 @@ export async function build(cfg = loadConfig(), { fetchImpl, gaps, log = console
       log(`TMDB step failed, continuing without it: ${err.message}`);
     }
   } else log('No TMDB_API_KEY set; skipping TMDB.');
+
+  const snap = loadSnapshot();
+  if (snap) {
+    try {
+      const movies = await snapshotMovies(getJson, snap, cfg, log);
+      records.push(...movies);
+      const merged = mergeSeries(records, snapshotSeries(snap));
+      records.push(...merged.added);
+      log(`TVDB snapshot (${snap.taken}) added ${movies.length} movies/specials before de-duplication, ${merged.added.length} new series, ${merged.addedEpisodes} episodes for existing series`);
+    } catch (err) {
+      log(`TVDB snapshot step failed, continuing without it: ${err.message}`);
+    }
+  }
 
   if (errors > Math.max(5, (titles.length + shows.length) * 0.03)) throw new Error(`${errors} requests failed; not publishing a partial catalog`);
 

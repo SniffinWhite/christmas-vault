@@ -6,20 +6,36 @@ on:
         description: 'build or debug'
         default: build
 permissions:
-  contents: write
+  contents: read
 jobs:
   retro:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node src/tvdb-snapshot.js
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: preview-${{ github.run_id }}
+          restore-keys: preview-
+      - run: node src/wiki-debug.js
+        if: inputs.mode == 'debug'
+      - run: npm test
+        if: inputs.mode != 'debug'
+      - run: npm run build:retro
+        if: inputs.mode != 'debug'
         env:
-          TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
-          TVDB_PIN: ${{ secrets.TVDB_PIN }}
-      - name: Save snapshot to this branch
-        run: |
-          git config user.name "snapshot-bot"; git config user.email "snapshot-bot@users.noreply.github.com"
-          git add data/tvdb-snapshot.json && git commit -m "TVDB snapshot" && git push || echo "nothing to save"
+          BASE_URL: https://sniffinwhite.github.io/christmas-vault
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      - run: node src/retro-list.js
+        if: inputs.mode != 'debug'
+      # Preview only: saved as a downloadable file, never published to the site.
+      - uses: actions/upload-artifact@v4
+        if: inputs.mode != 'debug'
+        with:
+          name: retro-preview
+          path: |
+            dist/retro
+            review
