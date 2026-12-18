@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { movieRecord } from './movies.js';
 import { normName } from './tmdb.js';
 
-export const loadSnapshot = (file = 'data/tvdb-snapshot.json') => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
+export const loadSnapshot = (file = 'data/tvdb-snapshot.json') => (!process.env.NO_SNAPSHOT && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
 
 /** Retro Zone shows in the same shape retro.js uses; skips ones already picked in that folder. */
 export function snapshotRetro(snap, existing) {
