@@ -36,6 +36,7 @@ jobs:
         if: inputs.mode != 'debug'
         with:
           name: retro-preview
+          retention-days: 1
           path: |
             dist/retro
             review
