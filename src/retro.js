@@ -103,7 +103,7 @@ export async function buildRetro(cfg = loadConfig(), { fetchImpl, gaps, log = co
     for (const [id, p] of [...picked]) if (SOURCES[p.folder] && !SOURCES[p.folder].additive) picked.delete(id);
     for (const [folder, src] of Object.entries(SOURCES)) {
       log(`Wikipedia lists for ${folder}:`);
-      const entries = await fetchEntries(getJson, src.pages, log);
+      const entries = await fetchEntries(getJson, src.pages, log, { items: src.items });
       const wanted = entries.filter(inWindow);
       const { matched, unmatched } = await matchShows(getJson, wanted, src.net);
       for (const { show } of matched) picked.set(`${show.id}:${folder}`, { show, folder });

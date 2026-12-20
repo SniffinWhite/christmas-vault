@@ -83,3 +83,10 @@ test('match: late channel dates and title qualifiers', async () => {
   assert.deepEqual(r.unmatched.map((e) => e.title), ['Fake', 'Ben 10 shorts']);
   assert.ok(variants('Nickelodeon Guts').includes('Guts'));
 });
+
+test('year items in navboxes are read, season headings are not', async () => {
+  const { parseYearItems } = await import('../src/wikilists.js');
+  const html = '<ul><li><a>Swamp Thing</a> (1990–1991)</li><li>Year 1 (1990–1991)</li><li>Eek! The Cat (1992–1997)</li><li>Some Show (2004)</li><li>No years here</li></ul>';
+  const got = parseYearItems(html);
+  assert.deepEqual(got.map((e) => [e.title, e.from]), [['Swamp Thing', 1990], ['Eek! The Cat', 1992], ['Some Show', 2004]]);
+});

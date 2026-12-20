@@ -14,9 +14,9 @@ export const SOURCES = {
   teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i, additive: true },
   nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i, additive: true },
   disney: { pages: ['List_of_programs_broadcast_by_Disney_Channel', 'List_of_programs_broadcast_by_Family_Channel_(Canada)'], net: /disney|family|playhouse|jetix|toon disney/i, additive: true },
-  'fox-kids': { pages: ['List_of_programs_broadcast_by_Fox_Kids', 'Fox_Kids', 'Fox_Kids_(Canada)', 'Fox_Box', '4Kids_TV'], net: /fox|kids|jetix/i, additive: true },
-  'kids-wb': { pages: ["List_of_programs_broadcast_by_Kids'_WB", "Kids'_WB", 'The_CW4Kids', 'The_WB'], net: /kids.? ?wb|the wb|cw4kids|the cw|4kids/i, additive: true },
-  saturday: { pages: ['Saturday-morning_cartoon', 'List_of_Saturday-morning_cartoons', 'One_Saturday_Morning', 'ABC_Kids_(TV_programming_block)', 'CBS_Kidshow', 'TNBC', 'Cookie_Jar_TV', 'Qubo', 'Discovery_Kids_on_NBC', 'NBC_Kids', 'ABC_Weekend_Special'], net: /saturday|abc|cbs|nbc|tnbc|cookie jar|qubo|4kids|cw4kids|fox|kids|disney/i, additive: true },
+  'fox-kids': { items: true, pages: ['List_of_programs_broadcast_by_Fox_Kids', 'Fox_Kids', 'Fox_Box', '4Kids_TV'], net: /fox|kids|jetix/i, additive: true },
+  'kids-wb': { items: true, pages: ["List_of_programs_broadcast_by_Kids'_WB", "Kids'_WB", 'The_CW4Kids'], net: /kids.? ?wb|the wb|cw4kids|the cw|4kids/i, additive: true },
+  saturday: { items: true, pages: ['Saturday-morning_cartoon', 'List_of_Saturday-morning_cartoons', 'One_Saturday_Morning', 'ABC_Kids_(TV_programming_block)', 'CBS_Kidshow', 'TNBC', 'Cookie_Jar_TV', 'Qubo', 'Discovery_Kids_on_NBC', 'NBC_Kids', 'ABC_Weekend_Special'], net: /saturday|abc|cbs|nbc|tnbc|cookie jar|qubo|4kids|cw4kids|fox|kids|disney/i, additive: true },
   'adult-swim': { pages: ['List_of_programs_broadcast_by_Adult_Swim'], net: /adult swim|toonami|cartoon network/i, additive: true },
 };
 
@@ -86,6 +86,19 @@ export function parseBullets(html) {
   return out;
 }
 
+/** Items like "Swamp Thing (1990-1991)" anywhere on the page (navboxes and plain lists); used for block articles. */
+export function parseYearItems(html) {
+  const out = [];
+  for (const [, li] of html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const t = textOf(li);
+    const m = t.match(/^(.*?)\s*\(((?:19|20)\d{2}(?:\s*[–—-]\s*(?:(?:19|20)\d{2}|present))?)\)\s*$/);
+    if (!m || /^(year|season|series) \d/i.test(m[1])) continue;
+    const e = entry(cleanTitle(m[1]), m[2]);
+    if (e) out.push({ ...e, kind: 'items' });
+  }
+  return out;
+}
+
 /** Programming that first aired from 1990 to 2010 (or earlier but still on air in 1990): former or still running. */
 export function inWindow(e) {
   if (e.current) return e.from >= WINDOW.earliest && e.from <= WINDOW.to;
@@ -93,7 +106,7 @@ export function inWindow(e) {
   return e.from >= WINDOW.earliest && e.from < WINDOW.from && e.to != null && e.to >= WINDOW.from;
 }
 
-export async function fetchEntries(getJson, pages, log = () => {}) {
+export async function fetchEntries(getJson, pages, log = () => {}, { items = false } = {}) {
   const all = [];
   for (const page of pages) {
     const q = new URLSearchParams({ action: 'parse', format: 'json', formatversion: '2', prop: 'text', redirects: '1', page });
@@ -101,7 +114,7 @@ export async function fetchEntries(getJson, pages, log = () => {}) {
     if (data?.error) { log(`Wikipedia page not available: ${page} (${data.error.info})`); continue; }
     const html = data?.parse?.text;
     if (!html) { log(`Wikipedia page empty: ${page}`); continue; }
-    const found = [...parseTables(html), ...parseBullets(html)];
+    const found = [...parseTables(html), ...parseBullets(html), ...(items ? parseYearItems(html) : [])];
     log(`  ${data.parse.title}: ${found.length} former entries`);
     all.push(...found);
   }
