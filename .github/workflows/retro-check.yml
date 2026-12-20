@@ -6,15 +6,23 @@ on:
         description: 'build or debug'
         default: build
 permissions:
-  contents: read
+  contents: write
 jobs:
   retro:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node src/research-networks.js
+      - run: node src/tvdb-snapshot.js
         env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TVDB_API_KEY: ${{ secrets.TVDB_API_KEY }}
+          TVDB_PIN: ${{ secrets.TVDB_PIN }}
+          ONLY_RETRO: '1'
+          RETRO_CAP: '40000'
+          OUT_FILE: data/tvdb-snapshot-retro.json
+      - name: Save snapshot to this branch
+        run: |
+          git config user.name "snapshot-bot"; git config user.email "snapshot-bot@users.noreply.github.com"
+          git add data/tvdb-snapshot-retro.json && git commit -m "TVDB retro snapshot" && git push || echo "nothing to save"

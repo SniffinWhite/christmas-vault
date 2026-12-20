@@ -52,7 +52,7 @@ const poster = (d) => (d?.image ? (d.image.startsWith('http') ? d.image : `https
 
 // 2. Retro Zone: English-language shows 1985-2010, folder by original network.
 const retroCand = all.filter((s) => s.lang === 'eng' && s.first >= '1985-01-01' && s.first <= '2010-12-31' && (s.first >= '1990-01-01' || s.last >= '1990-01-01'))
-  .sort((a, b) => b.score - a.score).slice(0, 9000);
+  .sort((a, b) => b.score - a.score).slice(0, Number(process.env.RETRO_CAP || 9000));
 console.log(`TVDBSNAP retro candidates: ${retroCand.length}`);
 const retro = [];
 await pool(retroCand, 8, async (s, k) => {
@@ -73,6 +73,15 @@ await pool(retroCand, 8, async (s, k) => {
   if (k % 1000 === 0) console.log(`  retro ${k}/${retroCand.length}`);
 });
 console.log(`TVDBSNAP retro entries: ${retro.length}`);
+
+const OUT = process.env.OUT_FILE || 'data/tvdb-snapshot.json';
+if (process.env.ONLY_RETRO) {
+  writeFileSync(OUT, JSON.stringify({ taken: TODAY, retro, series: [], movies: [] }));
+  const per0 = {};
+  for (const r of retro) per0[r.folder] = (per0[r.folder] || 0) + 1;
+  console.log('TVDBSNAP retro per folder:', JSON.stringify(per0));
+  process.exit(0);
+}
 
 // 3. Christmas episodes: scan the most popular series.
 const xmasCand = all.filter((s) => s.first >= '1975-01-01' && s.first <= TODAY && (!s.lang || s.lang === 'eng')).sort((a, b) => b.score - a.score).slice(0, 6000);

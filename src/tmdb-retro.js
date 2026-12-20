@@ -9,7 +9,8 @@ const KIDS = 10762, ANIM = 16;
 const NOT_KIDS_SHOWS = new Set([99, 10763, 10767]); // documentary, news, talk
 const GENRE = { Kids: 'Children', 'Action & Adventure': 'Adventure', 'Sci-Fi & Fantasy': 'Fantasy' };
 // Networks to search directly in addition to the kids / animation genres (ids that do not match are ignored).
-const NETWORKS = [13, 35, 54, 56, 80, 44, 281, 2, 19];
+// 21 The WB (Kids' WB), 71 The CW, 6 NBC, 16 CBS, 184 Syndication, 122 PBS Kids, 22 Discovery Kids, 431 Qubo, 75 ABC Family, 142 Toon Disney, 224 Nicktoons, 234 TeenNick, 197 Family (CA), 46 YTV, 83 Teletoon, 216 Treehouse, 523 Boomerang
+const NETWORKS = [13, 35, 54, 56, 80, 44, 281, 2, 19, 21, 71, 6, 16, 184, 122, 22, 431, 75, 142, 224, 234, 197, 46, 83, 216, 523];
 
 async function pages(api, q, max) {
   const out = [];
