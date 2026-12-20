@@ -14,3 +14,49 @@ Stargate Infinity | disney
 Action Man: A.T.O.M. | disney
 Power Rangers | nickelodeon
 Smoking Gun TV | adult-swim
+# Kids' WB: WB prime-time shows picked up from the WB navbox
+Dawson's Creek | kids-wb
+Charmed | kids-wb
+Felicity | kids-wb
+7th Heaven | kids-wb
+Angel | kids-wb
+Buffy the Vampire Slayer | kids-wb
+Roswell | kids-wb
+Popular | kids-wb
+Jack & Jill | kids-wb
+For Your Love | kids-wb
+The Steve Harvey Show | kids-wb
+The Jamie Foxx Show | kids-wb
+Do Over | kids-wb
+Glory Days | kids-wb
+Dead Last | kids-wb
+Safe Harbor | kids-wb
+Pepper Dennis | kids-wb
+Just Legal | kids-wb
+Modern Men | kids-wb
+Movie Stars | kids-wb
+Three | kids-wb
+The Help | kids-wb
+Cleghorne! | kids-wb
+The Bedford Diaries | kids-wb
+The Starlet | kids-wb
+Superstar USA | kids-wb
+Survival of the Richest | kids-wb
+The O'Keefes | kids-wb
+Katie Joplin | kids-wb
+Kelly Kelly | kids-wb
+D.C. | kids-wb
+First Time Out | kids-wb
+Black Sash | kids-wb
+Mission Hill | kids-wb
+The Army Show | kids-wb
+On the Spot | kids-wb
+Drew Carey's Green Screen Show | kids-wb
+Rescue 77 | kids-wb
+Brats of the Lost Nebula | kids-wb
+Channel Umptee-3 | kids-wb
+# Saturday morning: PBS weekday shows
+Sesame Street | saturday
+Between the Lions | saturday
+Reading Rainbow | saturday
+Bill Nye: The Science Guy | saturday
