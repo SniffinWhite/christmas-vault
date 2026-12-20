@@ -14,6 +14,9 @@ export const SOURCES = {
   teletoon: { pages: ['Télétoon', 'List_of_programs_broadcast_by_Teletoon'], net: /t[eé]l[eé][ -]?toon/i, additive: true },
   nickelodeon: { pages: ['List_of_programs_broadcast_by_Nickelodeon'], net: /nick|the n$/i, additive: true },
   disney: { pages: ['List_of_programs_broadcast_by_Disney_Channel', 'List_of_programs_broadcast_by_Family_Channel_(Canada)'], net: /disney|family|playhouse|jetix|toon disney/i, additive: true },
+  'fox-kids': { pages: ['List_of_programs_broadcast_by_Fox_Kids', 'Fox_Kids', 'Fox_Kids_(Canada)', 'Fox_Box', '4Kids_TV'], net: /fox|kids|jetix/i, additive: true },
+  'kids-wb': { pages: ["List_of_programs_broadcast_by_Kids'_WB", "Kids'_WB", 'The_CW4Kids', 'The_WB'], net: /kids.? ?wb|the wb|cw4kids|the cw|4kids/i, additive: true },
+  saturday: { pages: ['Saturday-morning_cartoon', 'List_of_Saturday-morning_cartoons', 'One_Saturday_Morning', 'ABC_Kids_(TV_programming_block)', 'CBS_Kidshow', 'TNBC', 'Cookie_Jar_TV', 'Qubo', 'Discovery_Kids_on_NBC', 'NBC_Kids', 'ABC_Weekend_Special'], net: /saturday|abc|cbs|nbc|tnbc|cookie jar|qubo|4kids|cw4kids|fox|kids|disney/i, additive: true },
   'adult-swim': { pages: ['List_of_programs_broadcast_by_Adult_Swim'], net: /adult swim|toonami|cartoon network/i, additive: true },
 };
 

@@ -3,7 +3,7 @@ import { createClient } from './http.js';
 import { SOURCES, textOf, parseTables, parseBullets } from './wikilists.js';
 const get = createClient({ cacheDir: '.cache-debug', gaps: { 'en.wikipedia.org': 200 } });
 const UA = { 'User-Agent': 'ChristmasVault/1.0 (https://github.com/SniffinWhite/christmas-vault)' };
-const FIND = { ytv: ['Totally Spies', 'Dragon Tales', 'Real Kids'], 'cartoon-network': ['Chowder', 'Ed, Edd', 'Ben 10', 'Courage the', "Foster's"], teletoon: ['6Teen', 'Total Drama Island', 'Robotboy'], nickelodeon: ['SpongeBob', 'Salute Your'], disney: ['Lizzie McGuire', 'Naturally, Sadie'], 'adult-swim': ['Venture', 'Metalocalypse'] };
+const FIND = { 'fox-kids': ['Power Rangers', 'X-Men', 'Digimon'], 'kids-wb': ['Pokémon', 'Batman', 'Animaniacs'], saturday: ['Rugrats', 'Pepper Ann', 'Recess'],  ytv: ['Totally Spies', 'Dragon Tales', 'Real Kids'], 'cartoon-network': ['Chowder', 'Ed, Edd', 'Ben 10', 'Courage the', "Foster's"], teletoon: ['6Teen', 'Total Drama Island', 'Robotboy'], nickelodeon: ['SpongeBob', 'Salute Your'], disney: ['Lizzie McGuire', 'Naturally, Sadie'], 'adult-swim': ['Venture', 'Metalocalypse'] };
 for (const [folder, src] of Object.entries(SOURCES)) {
   for (const page of src.pages) {
     const q = new URLSearchParams({ action: 'parse', format: 'json', formatversion: '2', prop: 'text', redirects: '1', page });
