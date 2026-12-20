@@ -10,33 +10,11 @@ permissions:
 jobs:
   retro:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/cache@v4
-        with:
-          path: .cache
-          key: preview-${{ github.run_id }}
-          restore-keys: preview-
-      - run: node src/wiki-debug.js
-        if: inputs.mode == 'debug'
-      - run: npm test
-        if: inputs.mode != 'debug'
-      - run: npm run build:retro
-        if: inputs.mode != 'debug'
+      - run: node src/research-networks.js
         env:
-          BASE_URL: https://sniffinwhite.github.io/christmas-vault
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
-      - run: node src/retro-list.js
-        if: inputs.mode != 'debug'
-      # Preview only: saved as a downloadable file, never published to the site.
-      - uses: actions/upload-artifact@v4
-        if: inputs.mode != 'debug'
-        with:
-          name: retro-preview
-          retention-days: 1
-          path: |
-            dist/retro
-            review
